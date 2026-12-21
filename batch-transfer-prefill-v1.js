@@ -1,5 +1,7 @@
 /* BIG BROTHER — Batch Transfer prefill loader for Batch to Salesman */
 (function(){
+const bbPrefillOrder=import('../big-brother-products-editor/company-product-order.js?v=20261221-order1').then(()=>window.BBProductOrder.ready()).catch(()=>null);
+
 'use strict';
 const URL='https://sjfhlaclgmkwwofzstok.supabase.co';
 const KEY='sb_publishable_w762jR65CWwlO30fKQsYOw_6L9grx8S';
@@ -110,6 +112,7 @@ function init(){
     status('Loading Batch Transfer…');
 
     try{
+      await bbPrefillOrder;
       if(typeof setFlow!=='function'||typeof setMovementType!=='function')throw Error('Batch form is not ready yet.');
       setFlow('OUTFLOW');
       setMovementType('BATCH_STOCK');
@@ -131,7 +134,7 @@ function init(){
       setIndex('driver2Select',drivers,'staffId',fields.driver2);
 
       const shortfalls=[];
-      items=(p.items||[]).map(x=>{
+      items=(p.items||[]).slice().sort((a,b)=>window.BBProductOrder?.compare(a,b)||0).map(x=>{
         const code=String(x.code||x.productCode||'');
         const product=products.find(y=>String(y.productCode)===code);
         if(!product)return null;

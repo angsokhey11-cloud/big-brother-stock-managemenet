@@ -588,30 +588,7 @@ function baseMobilePool(){
   }catch(_){}
   try{return Array.isArray(products)?products.slice():[]}catch(_){return []}
 }
-const BB_DEFAULT_PRODUCT_ORDER=[
-  'KIR3-2L',
-  'KIRB-2L',
-  'KIR0-830',
-  'KIR3-830',
-  'FF-2L',
-  'AF-2L',
-  'VP-2L',
-  'OM-2L',
-  'GF-190',
-  'GF-1L',
-  'GFJ-1L',
-  'KIRP-Y135',
-  'KIRS-Y135',
-  'KIRV-Y135',
-  'CH-O220',
-  'CHM-220',
-  'CHP-220',
-  'CHS-220',
-  'CHT-220'
-];
-const BB_DEFAULT_PRODUCT_RANK=new Map(
-  BB_DEFAULT_PRODUCT_ORDER.map((code,index)=>[code,index])
-);
+const BB_DEFAULT_PRODUCT_RANK={has:code=>Boolean(window.BBProductOrder?.map.has(code)),get:code=>window.BBProductOrder?.map.get(code)??9999};
 function defaultProductCompare(a,b){
   const aCode=clean(a?.productCode);
   const bCode=clean(b?.productCode);
@@ -760,6 +737,7 @@ function syncProductLauncher(){
 }
 
 async function openProductPicker(){
+  await import('../big-brother-products-editor/company-product-order.js?v=20261221-order1').then(()=>window.BBProductOrder.ready()).catch(()=>null);
   const t=movement();
   if(t==='DAMAGE_CLEAR'){
     try{await bbLoadDamageSourceBalances()}

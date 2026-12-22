@@ -200,7 +200,7 @@ body #refreshBtn#refreshBtn:has(.sf-icon)::after{content:none!important}
 @media(max-width:799px){
  #bbPurchaseAddPicker>div:has(#bbPurchaseProductSelect){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
  #bbPurchaseAddPicker#bbPurchaseAddPicker #bbPurchaseProductSelect{grid-column:1/-1!important;min-width:0!important;width:100%!important;max-width:none!important;height:40px!important;border:1px solid #c6d7e4;border-radius:6px;background:white;padding:6px 9px!important;font-size:12px!important}
- #bbPurchaseAddPicker#bbPurchaseAddPicker button{width:100%!important;min-width:0!important;padding:8px 4px!important;font-size:11.5px!important;background:#245fae!important;color:white!important;border-radius:7px!important}
+ #bbPurchaseAddPicker#bbPurchaseAddPicker button{width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;padding:4px!important;font-size:11.5px!important;background:#245fae!important;color:white!important;border-radius:7px!important}
  #bbPurchaseAddPicker>label{font-size:12px!important}
  :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>:is(td,th){font-size:11.5px!important;padding:5px!important}
  :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>:first-child:not(.empty){padding-left:27px!important;position:sticky!important;min-width:118px!important;max-width:130px!important;text-align:left!important}
@@ -242,6 +242,9 @@ body #refreshBtn#refreshBtn:has(.sf-icon)::after{content:none!important}
  body.bb-stock-desktop-parity :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>th:first-child{background:#edf4fb!important}
  body.bb-stock-desktop-parity #purchaseReceivingPanel#purchaseReceivingPanel .sf-table td:has(input[type=date]){text-align:center!important}
 }
+/* Quantities have the same centered alignment in desktop and mobile grids. */
+:is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>.sf-qty{text-align:center!important;font-variant-numeric:tabular-nums}
+:is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table input[type=number]{text-align:center!important;margin-inline:auto!important}
 @media print{body.sf-print>*:not(#sfReceipt){display:none!important}#sfReceipt button{display:none!important}}
 #sfReceipt{position:fixed;inset:4%;overflow:auto;background:#fff;padding:24px;color:#153759;z-index:2147483646;border:1px solid #c9d9e6;box-shadow:0 0 0 100vmax #10284488}
 #sfReceipt table{min-width:0;width:100%}#sfReceipt td,#sfReceipt th{padding:8px;border-bottom:1px solid #d6e0ef}
@@ -377,6 +380,9 @@ function table(id){
  for(const [i,th] of [...head.cells].entries()){
  if(th.classList.contains('sf-exp'))continue;
  const title=th.textContent.trim();
+ const qty=th.classList.contains('amount')&&!/cost|price/i.test(title)||/^(?:P\.O|Received|Remaining|Receiving|Qty|Purchased Available|Zero-Cost Available|Purchased Out|Zero-Cost Out|Batch Qty)$/i.test(title);
+ th.classList.toggle('sf-qty',qty);
+ for(const tr of rows)tr.cells[i]?.classList.toggle('sf-qty',qty);
  const hide=['Movement','Code','Available Before'].includes(title)||(!purchase&&title==='Unit Cost')||(batch&&!zero&&/Zero-Cost|Batch Qty/.test(title));
  th.classList.toggle('sf-hide',hide);
  for(const tr of rows)tr.cells[i]?.classList.toggle('sf-hide',hide);

@@ -294,6 +294,7 @@ window.flowCarryPrepare=(lines,id)=>{
  for(const line of lines){const field=[...document.querySelectorAll('#bbCarryLines .bb-carry-purchased')].find(f=>f.dataset.code===line.productCode);line.expiryParts=parts(field,line.qty,'B:'+id)}
 };
 const report=button('Reported Damage',async()=>{
+ if(!window.flowReported)await pending();
  if(items.length&&!confirm('Clear the current draft and switch damage entry method?'))return;
  items=[];renderItems();updatePreview();window.flowReported=!window.flowReported;window.flowResetReports();el('batchSelect').value='';
  await window.flowRefreshReports();sync();
@@ -362,6 +363,13 @@ function polish(){
 function sync(){
  polish();
  controller();document.body.classList.toggle('sf-batch',isBatch());
+ const picker=el('batchSelect');
+ for(const o of picker.options){
+   if(!o.value)continue;
+   const hide=isBatch()&&!window.flowReported&&pendingIds.has(openBatches[Number(o.value)]?.batchId);
+   if(hide){o.dataset.sfPending='1';o.hidden=true}
+   else if(o.dataset.sfPending){o.hidden=false;delete o.dataset.sfPending}
+ }
  report.hidden=!isBatch();loadReport.hidden=!isBatch()||!pendingIds.has(selectedBatch()?.batchId);
  const label=window.flowReported?'Manual Key-in':'Reported Damage';if(report.textContent!==label)report.textContent=label;
  for(const [id,title] of [['allocationPrefill','Load Saved Stock Allocation'],['batchTransferPrefill','Load Saved Batch Transfer']]){

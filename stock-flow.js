@@ -199,17 +199,20 @@ body #refreshBtn#refreshBtn:has(.sf-icon)::after{content:none!important}
 /* Keep the purchase picker usable at narrow widths and give quantities priority. */
 @media(max-width:799px){
  #bbPurchaseAddPicker>div:has(#bbPurchaseProductSelect){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
- #bbPurchaseAddPicker#bbPurchaseAddPicker #bbPurchaseProductSelect{grid-column:1/-1!important;min-width:0!important;width:100%!important;max-width:none!important;height:40px!important;border:1px solid #c6d7e4;border-radius:6px;background:white;padding:6px 9px!important;font-size:13px!important}
- #bbPurchaseAddPicker#bbPurchaseAddPicker button{width:100%!important;min-width:0!important;padding:8px 4px!important;font-size:12px!important;background:#245fae!important;color:white!important;border-radius:7px!important}
- #bbPurchaseAddPicker>label{font-size:13px!important}
- :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>:is(td,th){font-size:12px!important;padding:6px!important}
- :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>:first-child:not(.empty){padding-left:27px!important;position:sticky!important;min-width:128px!important;max-width:140px!important;text-align:left!important}
+ #bbPurchaseAddPicker#bbPurchaseAddPicker #bbPurchaseProductSelect{grid-column:1/-1!important;min-width:0!important;width:100%!important;max-width:none!important;height:40px!important;border:1px solid #c6d7e4;border-radius:6px;background:white;padding:6px 9px!important;font-size:12px!important}
+ #bbPurchaseAddPicker#bbPurchaseAddPicker button{width:100%!important;min-width:0!important;padding:8px 4px!important;font-size:11.5px!important;background:#245fae!important;color:white!important;border-radius:7px!important}
+ #bbPurchaseAddPicker>label{font-size:12px!important}
+ :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>:is(td,th){font-size:11.5px!important;padding:5px!important}
+ :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>:first-child:not(.empty){padding-left:27px!important;position:sticky!important;min-width:118px!important;max-width:130px!important;text-align:left!important}
  :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>:first-child:not(.empty):before{position:absolute!important;left:5px;top:50%;transform:translateY(-50%);min-width:16px!important;text-align:center;font-weight:700!important;font-size:10px!important;margin:0!important}
  :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>th:first-child:before{content:"No."!important}
  :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>th:first-child{background:#edf4fb!important}
- #purchaseReceivingPanel#purchaseReceivingPanel .sf-table tr>td:first-child strong{font-size:12px!important}
+ #purchaseReceivingPanel#purchaseReceivingPanel .sf-table tr>td:first-child strong{font-size:11.5px!important}
  #purchaseReceivingPanel#purchaseReceivingPanel .sf-table tr>.amount{text-align:right!important;font-variant-numeric:tabular-nums}
- #purchaseReceivingPanel#purchaseReceivingPanel .sf-table input[type=number]{width:76px!important;text-align:right!important}
+ :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>th{font-size:10.5px!important}
+ :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table tr>td .helper{font-size:9px!important}
+ :is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table input,:is(#purchaseReceivingPanel,#manualProductPanel):is(#purchaseReceivingPanel,#manualProductPanel) .sf-table select{font-size:12px!important;height:36px!important;min-height:36px!important}
+ #purchaseReceivingPanel#purchaseReceivingPanel .sf-table input[type=number]{width:68px!important;text-align:right!important}
  #purchaseReceivingPanel#purchaseReceivingPanel .sf-table input[type=date]{width:133px!important}
  #purchaseReceivingPanel#purchaseReceivingPanel .sf-table .sf-remove-col{width:34px!important;text-align:center!important}
  #purchaseReceivingPanel#purchaseReceivingPanel .sf-table .sf-remove-col button{width:28px!important;height:30px!important;padding:0!important;border:1px solid #f1cacc;border-radius:6px!important;color:#a42d38!important;background:#fff6f6!important;font-size:19px!important;line-height:1!important}

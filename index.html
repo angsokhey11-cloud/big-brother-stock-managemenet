@@ -62,7 +62,7 @@ ${marker}`;
     }
     if(view==='damaged')pageScripts+='<scr'+'ipt src="damaged-stock-page.js?v=20260910-1"></scr'+'ipt>\n';
 
-    if(view==='keyin')pageScripts+='<scr'+'ipt src="stock-flow.js?v=20261223-flow2"></scr'+'ipt>';
+    if(view==='keyin')pageScripts+='<scr'+'ipt src="stock-flow.js?v=20261223-flow3"></scr'+'ipt>';
     html=html.slice(0,bodyClose)+pageScripts+html.slice(bodyClose);
     document.open();document.write(html);document.close();
   }catch(error){

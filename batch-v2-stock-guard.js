@@ -1858,6 +1858,12 @@ function(){
     movementType === 'STOCK_DAMAGE' &&
     damageSource === 'BATCH'
   ){
+    if(!window.flowReported){
+      const line=selectedBatchItem(selectedProduct?.productCode);
+      const limit=Number(line?.purchasedPendingQty??line?.purchasedRemainingQty??0);
+      if(!line||Number(document.getElementById('qty').value)>limit)return setStatus('Manual damage exceeds purchased batch stock.','error');
+      return originalAddProduct.apply(this,arguments);
+    }
     const receiving = window.BBReportedDamageReceiving;
     let product = null;
     try{product=selectedProduct;}catch(_){}

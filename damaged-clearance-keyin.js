@@ -297,15 +297,7 @@
      DOCUMENT
      ======================================================= */
 
-  function currentDocumentNo() {
-
-    return cleanText(
-      byId(
-        "damageRecoveryDocumentNo"
-      )?.value
-    );
-
-  }
+  function currentDocumentNo() { return 'Automatic on save'; }
 
 
 

@@ -192,8 +192,8 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
     <div id="purchaseReceivingPanel">
       <div id="bbPurchaseAddPicker" style="margin:10px 0;padding:12px;border:1px solid #dce5ef;border-radius:10px;background:#f7faff">
         <label for="bbPurchaseProductSelect" style="display:block;font-weight:800;margin-bottom:6px">Add Product from Pending Purchase</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="bbPurchaseProductSelect" style="flex:1;min-width:190px"><option value="">Select a purchase first</option></select><button type="button" class="btn" onclick="bbPurchaseAddProduct()">+ Add Product</button></div>
-        <div class="helper">Select one product at a time. Receive Now defaults to its remaining quantity; reduce it for partial receipt.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="bbPurchaseProductSelect" style="flex:1;min-width:190px"><option value="">Select a purchase first</option></select><button type="button" class="btn" onclick="bbPurchaseAddProduct()">+ Add Product</button><button type="button" class="btn" onclick="flowAll()">Add All Products</button></div>
+        <div class="helper">Receive Now defaults to its remaining quantity; reduce it for partial receipt.</div>
       </div>
       <div class="purchase-summary">
         <div class="box"><small>Purchase</small><strong id="purchaseSummaryId">Select Purchase</strong></div>
@@ -1422,7 +1422,11 @@ function bbPurchaseRemoveProduct(index){
 }
 window.bbPurchaseRemoveProduct=bbPurchaseRemoveProduct;
 
-function renderPurchaseReceiving(){
+function flowAll(){
+    for(const x of purchaseLines)if(!x.bbAdded&&num(x.remainingQty)>0){x.bbAdded=true;x.receiveNow=num(x.remainingQty)}
+    renderPurchaseReceiving();syncPurchaseItemsToPreview()
+  }
+  function renderPurchaseReceiving(){
   const body=$("purchaseReceiveRows");
   if(!body)return;
 
@@ -1745,7 +1749,7 @@ window.removeProduct=removeProduct;
 function renderItems(){
   if(!items.length){$("itemRows").innerHTML='<tr><td colspan="7" class="empty">No products added yet.</td></tr>';updatePreview();return}
   $("itemRows").innerHTML=items.map((x,i)=>`<tr>
-    <td><strong>${esc(x.productName)}</strong>${x.purchasedQty!==undefined?'<div style="font-size:11px;color:#55718e">Purchased '+num(x.purchasedQty).toLocaleString()+' · Zero-Cost '+num(x.zeroCostQty).toLocaleString()+'</div>':''}</td><td>${esc(x.productCode)}</td><td>${x.availableBefore===null?"Not checked":num(x.availableBefore).toLocaleString()}</td>
+    <td><strong>${esc(x.productName)}</strong>${x.purchasedQty!==undefined?'<div style="font-size:11px;color:#55718e">Purchased '+num(x.purchasedQty).toLocaleString()+''+(num(x.zeroCostQty)>0?' · Zero-Cost '+num(x.zeroCostQty).toLocaleString():'')+'</div>':''}</td><td>${esc(x.productCode)}</td><td>${x.availableBefore===null?"Not checked":num(x.availableBefore).toLocaleString()}</td>
     <td class="amount"><strong>${num(x.qty).toLocaleString()}</strong> ${esc(x.unit)}</td>
     <td class="amount">${x.unitCost?"$"+num(x.unitCost).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:4}):"-"}</td>
     <td><span class="badge">${esc(movementLabel())}</span></td><td><button class="remove" onclick="removeProduct(${i})">Remove</button></td></tr>`).join("");
@@ -2193,7 +2197,7 @@ holder.innerHTML='<div style="margin:10px 0;padding:13px;border:1px solid #bed7e
 const attachTo=byId('existingBatchFields');
 if(!attachTo)return;
 attachTo.insertAdjacentElement('afterend',holder);
-function mode(){try{return movementType==='STOCK_DAMAGE'&&damageSource==='BATCH'}catch(_){return false}}
+function mode(){try{return window.flowReported===true&&movementType==='STOCK_DAMAGE'&&damageSource==='BATCH'}catch(_){return false}}
 function batch(){try{return selectedBatch()}catch(_){return null}}
 // Only the salesman-reported and still-unreceived lines are selectable.
 window.BBReportedDamageReceiving={
@@ -2311,7 +2315,7 @@ byId('damageWarehouseBtn')?.addEventListener('click',refreshLater);
 byId('movementCategorySelect')?.addEventListener('change',refreshLater);
 byId('flowOutBtn')?.addEventListener('click',refreshLater);
 byId('flowInBtn')?.addEventListener('click',refreshLater);
-const oldDelta=typeof delta==='function'?delta:null;
+window.flowRefreshReports=refresh;window.flowResetReports=()=>{damageSelectedBatchId='';lastPendingBatchOptionsAt=0};const oldDelta=typeof delta==='function'?delta:null;
 if(oldDelta){
  window.delta=function(item){
   if(mode())return {warehouse:0,pending:0,damaged:num(item.qty),company:0};

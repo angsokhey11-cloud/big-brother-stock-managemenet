@@ -521,6 +521,7 @@ function mobilePool(){
   const t=movement();
   const receiving=t==='STOCK_DAMAGE'&&damageMode()==='BATCH';
   let rows=receiving?(window.BBReportedDamageReceiving?.availableProducts?.()||[]):baseMobilePool();
+  if(t==='STOCK_DAMAGE'&&damageMode()==='BATCH')rows=window.flowReported?window.BBReportedDamageReceiving.availableProducts():window.flowBatchPool();
   if(t==='BATCH_STOCK'){
     rows=rows.filter(p=>physicalAvailable(p.productCode)>EPS);
   }else if(t==='STAFF_ALLOWANCE'){
@@ -529,7 +530,7 @@ function mobilePool(){
     // Exact source selection: include zero-cost-only warehouse SKUs.
     rows=rows.filter(p=>physicalAvailable(p.productCode)>EPS);
   }else if(t==='DAMAGE_CLEAR'){
-    rows=rows.filter(p=>
+    rows=rows.filter(p=>window.flowSupplierAllows(p.productCode)).filter(p=>
       bbDamagedSourceAvailable(p.productCode,'PURCHASED')+
       bbDamagedSourceAvailable(p.productCode,'ZERO_COST')>EPS);
   }
@@ -546,25 +547,24 @@ function availabilityText(product){
     try{return 'Batch '+fmtQty(currentAvailable(product.productCode))}catch(_){return 'Current Batch'}
   }
   if(t==='STOCK_DAMAGE'&&damageMode()==='WAREHOUSE'){
-    return 'Purchased '+fmtQty(purchasedAvailable(product.productCode))+' · Zero-Cost '+fmtQty(zeroAvailable(product.productCode));
+    return window.flowAvailable(purchasedAvailable(product.productCode),zeroAvailable(product.productCode));
   }
   if(t==='BATCH_STOCK'||t==='STAFF_ALLOWANCE'){
     const p=purchasedAvailable(product.productCode),z=zeroAvailable(product.productCode);
     if(t==='BATCH_STOCK'&&openBatchSourceActive()){
       return 'Batch Purchased '+fmtQty(p)+(z>EPS?' · Batch Zero-Cost '+fmtQty(z):'');
     }
-    return 'Purchased '+fmtQty(p)+(z>EPS?' · Zero-Cost '+fmtQty(z):'');
+    return window.flowAvailable(p,z);
   }
   if(t==='STOCK_DAMAGE'&&damageMode()==='BATCH'){
-    return 'Reported '+fmtQty(window.BBReportedDamageReceiving?.pendingQty?.(product.productCode)||0);
+    if(!window.flowReported)return 'Batch '+fmtQty(product.flowLimit);return 'Reported '+fmtQty(window.BBReportedDamageReceiving?.pendingQty?.(product.productCode)||0);
   }
   if(t==='BACK_SALE'){
     const remaining=number(product.batchRemaining!==undefined?product.batchRemaining:(()=>{try{return currentAvailable(product.productCode)}catch(_){return 0}})());
     return 'Batch '+fmtQty(remaining);
   }
   if(t==='DAMAGE_CLEAR'){
-    return 'Damaged Purchased '+fmtQty(bbDamagedSourceAvailable(product.productCode,'PURCHASED'))+
-      ' · Damaged Zero-Cost '+fmtQty(bbDamagedSourceAvailable(product.productCode,'ZERO_COST'));
+    return window.flowAvailable(bbDamagedSourceAvailable(product.productCode,'PURCHASED'),bbDamagedSourceAvailable(product.productCode,'ZERO_COST'));
   }
   try{return 'Available '+fmtQty(currentAvailable(product.productCode))}catch(_){return ''}
 }
@@ -649,7 +649,7 @@ async function openProductPicker(){
   await import('../big-brother-products-editor/company-product-order.js?v=20261221-order1').then(()=>window.BBProductOrder.ready()).catch(()=>null);
   const t=movement();
   if(t==='DAMAGE_CLEAR'){
-    try{await bbLoadDamageSourceBalances()}
+    try{await bbLoadDamageSourceBalances();await window.flowLoadSupplier()}
     catch(error){
       if(typeof setStatus==='function')setStatus('Unable to check exact damaged stock sources: '+clean(error?.message),'error');
       return;
@@ -667,7 +667,7 @@ async function openProductPicker(){
     if(typeof setStatus==='function')setStatus('Select an Open Batch first.','error');
     return;
   }
-  if(t==='STOCK_DAMAGE'&&damageMode()==='BATCH'&&!window.BBReportedDamageReceiving?.ready?.()){
+  if(t==='STOCK_DAMAGE'&&damageMode()==='BATCH'&&window.flowReported&&!window.BBReportedDamageReceiving?.ready?.()){
     if(typeof setStatus==='function')setStatus('Load the selected salesman damage report first.','error');
     return;
   }
@@ -730,7 +730,7 @@ function openQtyModal(product){
     const z=damageClear?bbDamagedSourceAvailable(product.productCode,'ZERO_COST'):zeroAvailable(product.productCode);
     $('bbMobilePurchasedAvailable').textContent='Available '+fmtQty(p);
     $('bbMobileZeroAvailable').textContent='Available '+fmtQty(z);
-    $('bbMobileZeroQtyWrap').hidden=!(z>EPS)&&!warehouseDamage&&!damageClear;
+    $('bbMobileZeroQtyWrap').hidden=!(z>EPS);$('bbMobilePurchasedQtyWrap').hidden=!(p>EPS);
   }else{
     $('bbMobileZeroQtyWrap').hidden=true;
   }
@@ -781,7 +781,7 @@ function confirmProductQty(){
     try{$('bbPurchasedOut')?.dispatchEvent(new Event('input',{bubbles:true}));$('bbZeroOut')?.dispatchEvent(new Event('input',{bubbles:true}))}catch(_){}
   }else{
     qty=number($('bbMobileQtyInput').value);
-    if(movement()==='STOCK_DAMAGE'&&damageMode()==='BATCH'){
+    if(movement()==='STOCK_DAMAGE'&&damageMode()==='BATCH'&&window.flowReported){
       const available=number(window.BBReportedDamageReceiving?.pendingQty?.(activeProduct.productCode));
       if(!window.BBReportedDamageReceiving?.ready?.()||qty>available+EPS){
         if(typeof setStatus==='function')setStatus('Receipt exceeds the salesman report. Available: '+fmtQty(available),'error');

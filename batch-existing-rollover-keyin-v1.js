@@ -125,6 +125,7 @@ function renderLines(){
       '<label>Zero-Cost Qty<input class="bb-carry-qty bb-carry-zero" inputmode="decimal" type="number" min="0" step="any" max="'+z+
       '" data-code="'+esc(code)+'" data-source="zeroCostQty" value="'+part.zeroCostQty+'"'+(z<=EPS?' disabled':'')+'></label></div>';
   }).join('');
+  window.flowCarry?.(host,sourceBatch()?.batchId);
   host.querySelectorAll('.bb-carry-qty').forEach(input=>input.addEventListener('input',()=>{
     const code=input.dataset.code,source=sourceItems.find(x=>str(x.productCode)===code);
     if(!source)return;
@@ -235,6 +236,7 @@ async function save(){
   if(invalid)return status('Purchased or Zero-Cost Qty exceeds current Source stock. Please correct before Save.',true);
   const activityDate=str($('activityDate')?.value);
   if(!activityDate)return status('Choose Transaction Date above.',true);
+  try{window.flowCarryPrepare(items,source.batchId)}catch(e){return status(e.message,true)}
   const signature=JSON.stringify({sourceBatchId:source.batchId,targetBatchId:dest.batchId,activityDate,items});
   let pending=pendingRead();
   if(pending&&pending.signature!==signature){
@@ -255,7 +257,7 @@ async function save(){
   }
   saving=true;setButtons(true);status('Posting stock transfer transaction…');
   try{
-    const result=await rpc('bb_stock_transfer_between_open_batches',{p_payload:{
+    const result=await rpc('bb_flow_save',{p_payload:{movementType:'BATCH_TRANSFER',
       requestId:pending.id,sourceBatchId:source.batchId,targetBatchId:dest.batchId,
       activityDate,items
     }});

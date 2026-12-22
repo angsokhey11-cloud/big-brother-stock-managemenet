@@ -12,7 +12,7 @@ html,body{margin:0;min-height:100%;background:#eef3f8;font-family:Arial,sans-ser
 <script>
 (async function(){
   try{
-    const response=await fetch('legacy-google-v3.html?v=20261103-damage-clear-source1',{cache:'default'});
+    const response=await fetch('legacy-google-v3.html?v=20261223-flow1',{cache:'default'});
     if(!response.ok)throw new Error('Could not load Stock Management source.');
     let html=await response.text();
 
@@ -43,18 +43,18 @@ ${marker}`;
     if(bodyClose<0)throw new Error('Stock Management source is missing </body>.');
     const view=String(new URLSearchParams(location.search).get('view')||'keyin').toLowerCase();
 
-    let pageScripts='<scr'+'ipt src="batch-v2-stock-guard.js?v=20261006-batchlocationrequired1"></scr'+'ipt>\n';
+    let pageScripts='<scr'+'ipt src="batch-v2-stock-guard.js?v=20261223-flow1"></scr'+'ipt>\n';
     if(view==='keyin'){
       pageScripts+='<scr'+'ipt src="batch-incentive-mode-v1.js?v=20260918-1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="back-sale-live-remaining.js?v=20260912-live-remaining-1"></scr'+'ipt>\n';
-      pageScripts+='<scr'+'ipt src="damaged-clearance-keyin.js?v=20260911-3"></scr'+'ipt>\n';
+      pageScripts+='<scr'+'ipt src="damaged-clearance-keyin.js?v=20261223-flow1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="damaged-exchange-receive-keyin.js?v=20260910-3"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="customer-borrow-keyin-v1.js?v=20261001-borrowdate1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="batch-transaction-date-v1.js?v=20261002-1"></scr'+'ipt>\n';
-      pageScripts+='<scr'+'ipt src="desktop-keyin-parity-v1.js?v=20261103-damage-clear-source1"></scr'+'ipt>\n';
+      pageScripts+='<scr'+'ipt src="desktop-keyin-parity-v1.js?v=20261223-flow1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="stock-allocation-prefill-v1.js?v=20261124-planned-date2"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="batch-transfer-prefill-v1.js?v=20261024-manual-refresh1"></scr'+'ipt>\n';
-      pageScripts+='<scr'+'ipt src="batch-existing-rollover-keyin-v1.js?v=20261116-explicit-zero-source1"></scr'+'ipt>\n';
+      pageScripts+='<scr'+'ipt src="batch-existing-rollover-keyin-v1.js?v=20261223-flow1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="batch-selling-window-keyin-v1.js?v=20261112-issue1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="back-sale-prefill-v1.js?v=20261217-prefill-lock1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="back-sale-desktop-edit-v1.js?v=20261031-numbered-back-sale1"></scr'+'ipt>\n';
@@ -62,6 +62,7 @@ ${marker}`;
     }
     if(view==='damaged')pageScripts+='<scr'+'ipt src="damaged-stock-page.js?v=20260910-1"></scr'+'ipt>\n';
 
+    if(view==='keyin')pageScripts+='<scr'+'ipt src="stock-flow.js?v=20261223-flow1"></scr'+'ipt>';
     html=html.slice(0,bodyClose)+pageScripts+html.slice(bodyClose);
     document.open();document.write(html);document.close();
   }catch(error){

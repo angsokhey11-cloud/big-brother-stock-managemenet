@@ -193,7 +193,7 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
       <div id="bbPurchaseAddPicker" style="margin:10px 0;padding:12px;border:1px solid #dce5ef;border-radius:10px;background:#f7faff">
         <label for="bbPurchaseProductSelect" style="display:block;font-weight:800;margin-bottom:6px">Add Product from Pending Purchase</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="bbPurchaseProductSelect" style="flex:1;min-width:190px"><option value="">Select a purchase first</option></select><button type="button" class="btn" onclick="bbPurchaseAddProduct()">+ Add Product</button><button type="button" class="btn" onclick="flowAll()">Add All Products</button></div>
-        <div class="helper">Receive Now defaults to its remaining quantity; reduce it for partial receipt.</div>
+        <div class="helper">Receiving defaults to the remaining quantity.</div>
       </div>
       <div class="purchase-summary">
         <div class="box"><small>Purchase</small><strong id="purchaseSummaryId">Select Purchase</strong></div>
@@ -208,11 +208,11 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
             <tr>
               <th>Product</th>
               <th>Code</th>
-              <th class="amount">Purchased</th>
-              <th class="amount">Received Before</th>
+              <th class="amount">P.O</th>
+              <th class="amount">Received</th>
               <th class="amount">Remaining</th>
-              <th class="amount">Receive Now</th>
-              <th>Expired Date *</th>
+              <th class="amount">Receiving</th>
+              <th>Expiry *</th>
               <th class="amount">Unit Cost</th>
             </tr>
           </thead>
@@ -222,7 +222,7 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
         </table>
       </div>
       <div class="helper" style="margin-top:8px">
-        Receive Now defaults to the remaining quantity. Change it for partial delivery. Expired Date is required for every quantity received.
+        Adjust Receiving for partial deliveries. Expiry is required for each product.
       </div>
     </div>
 

@@ -161,6 +161,19 @@
     route:forRoute,group:forGroup,named:named,
     routeNames:Object.freeze(Object.keys(routeIcons))
   });
+  const movementIcons=Object.freeze({PURCHASE:'shopping-cart',RECEIVE_FROM_CLIENT:'package',CUSTOMER_BORROW:'users',BACK_SALE:'rotate-ccw',DAMAGE_EXCHANGE_RECEIVE:'packages',BATCH_STOCK:'truck',CUSTOMER_BORROW_CLEAR:'clipboard-check',STOCK_DAMAGE:'alert-triangle',STAFF_ALLOWANCE:'users',DAMAGE_CLEAR:'archive'});
+  const plain=text=>String(text||'').replace(/^\s*(?:[\p{Extended_Pictographic}\uFE0F]|↪|↩|↻)+\s*/u,'');
+  const movementIcon=type=>movementIcons[type]||'layers';
+  function label(el,text,glyph){
+    if(!el)return;
+    text=plain(text);
+    if(el.textContent.trim()===text.trim()&&el.dataset.sfGlyph===glyph&&el.querySelector('svg'))return;
+    const icon=document.createElement('span');icon.className='sf-icon';icon.innerHTML=named(glyph);
+    el.replaceChildren(icon,document.createTextNode(' '+text));
+    el.dataset.sfGlyph=glyph;
+  }
+  window.BBStockFlowPresentation=Object.freeze({plain,movementIcon,label});
+
 })();
 
 (()=>{
@@ -490,8 +503,32 @@ window.apiPost=async function(action,d){
  if(r.success&&r.flowDocument)receipt(r,d);
  return r;
 };
-let timer;function later(){if(timer)return;timer=setTimeout(()=>{timer=null;sync()},25)}
-new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+let scheduled=false,observer;
+function reconcile(){
+  sync();
+  observer?.takeRecords();
+}
+function later(){
+  if(scheduled)return;
+  scheduled=true;
+  queueMicrotask(()=>{scheduled=false;reconcile()});
+}
+function startPresentation(){
+  try{
+    // All earlier UI extensions have registered their startup listeners.
+    document.dispatchEvent(new Event('bb-stock-flow-bootstrap'));
+    observer=new MutationObserver(reconcile);
+    observer.observe(document.body,{childList:true,characterData:true,subtree:true});
+    reconcile();
+    if(!el('bbMobileCategoryCard')||!el('bbMobileProductLauncher')||!el('purchaseReceiveRows')?.closest('table')?.classList.contains('sf-table')){
+      throw Error('Stock-Flow workspace initialization incomplete.');
+    }
+    window.BBStockFlowBootReady?.();
+  }catch(error){
+    console.error('Stock-Flow initialization failed',error);
+    window.BBStockFlowBootFail?.();
+  }
+}
 document.addEventListener('change',e=>{
  if(['damageRecoveryClientSelect','damageClearanceTypeSelect'].includes(e.target.id)&&movementType==='DAMAGE_CLEAR'){items=[];renderItems();updatePreview()}
  if(e.target.id==='movementCategorySelect')window.flowReported=false;
@@ -502,5 +539,5 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#damageBatchBtn,[data-type="STOCK_DAMAGE"],#refreshBtn'))setTimeout(pending,160);
  later();
 });
-sync();
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startPresentation,{once:true});else startPresentation();
 })();

@@ -4,6 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BIG BROTHER — Stock In-Out V3.0 Fast Reference Bootstrap</title>
+<style id="bb-stock-flow-boot-style">
+html[data-bb-stock-flow-boot] body{overflow:hidden}
+html[data-bb-stock-flow-boot] body>*:not(#bbStockFlowBoot){opacity:0!important;pointer-events:none!important}
+#bbStockFlowBoot[hidden]{display:none}
+html[data-bb-stock-flow-boot] #bbStockFlowBoot{position:fixed;inset:0;display:grid!important;place-items:center;z-index:2147483647;background:#eef3f8;color:#17457a;padding:20px;font:600 15px Arial,sans-serif;text-align:center}
+#bbStockFlowBootCard{max-width:420px;background:white;border:1px solid #d9e2ef;border-radius:12px;padding:20px 24px;box-shadow:0 8px 30px #173a6615}
+#bbStockFlowRetry{display:block;margin:12px auto 0;padding:8px 16px;color:#17457a;background:#f5faff;border:1px solid #bfd2e4;border-radius:7px;cursor:pointer}
+#bbStockFlowRetry[hidden]{display:none}
+</style>
+<script>
+(function(){
+  const root=document.documentElement;
+  if(!root.hasAttribute('data-bb-stock-flow-boot'))return;
+  function showFailure(){
+    const message=document.getElementById('bbStockFlowBootMessage');
+    const button=document.getElementById('bbStockFlowRetry');
+    if(message)message.textContent='Could not initialize Stock-Flow. Please retry.';
+    if(button)button.hidden=false;
+  }
+  function fail(){
+    if(!root.hasAttribute('data-bb-stock-flow-boot'))return;
+    if(document.getElementById('bbStockFlowBootMessage'))showFailure();
+    else document.addEventListener('DOMContentLoaded',showFailure,{once:true});
+  }
+  const watchdog=setTimeout(fail,20000);
+  window.BBStockFlowBootFail=fail;
+  window.BBStockFlowBootReady=function(){
+    clearTimeout(watchdog);
+    root.removeAttribute('data-bb-stock-flow-boot');
+    document.getElementById('bbStockFlowBoot')?.remove();
+  };
+  window.addEventListener('error',event=>{
+    if(event.target?.tagName==='SCRIPT'&&/stock-flow\.js(?:[?#]|$)/.test(event.target.src))fail();
+  },true);
+})();
+</script>
+
 <style>
 *{box-sizing:border-box}
 :root{--navy:#173f77;--blue:#245fae;--green:#16855c;--red:#b43a3a;--line:#dce5ef;--muted:#6d7f93;--text:#24384c;--bg:#f4f7fb}
@@ -70,6 +107,7 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
 </style>
 </head>
 <body>
+<div id="bbStockFlowBoot" hidden><div id="bbStockFlowBootCard" role="status" aria-live="polite"><span id="bbStockFlowBootMessage">Loading Stock-Flow…</span><button id="bbStockFlowRetry" hidden type="button" onclick="location.reload()">Retry</button></div></div>
 <div class="page">
   <div class="topbar">
     <div>

@@ -1,0 +1,82 @@
+.sf-lot-dialog{box-sizing:border-box;width:min(94vw,440px);max-height:88dvh;overflow:auto;padding:16px;color:#163d68;background:white;border:1px solid #d5e1ed;border-radius:16px;white-space:normal;box-shadow:0 14px 60px #102c4936;font:14px/1.4 system-ui;text-align:left}
+.sf-lot-dialog::backdrop{background:#102b486e}
+.sf-lot-dialog>strong{display:block;font-size:16px;overflow-wrap:anywhere}
+.sf-lot-dialog>p{font:600 13px/1.4 system-ui;color:#546b7f;margin:5px 0 12px}
+.sf-lot-dialog>.sf-btn{background:#164e80;color:white;width:100%;margin-top:12px;min-height:38px}
+.sf-lot-dialog .lot-box>summary{display:none}
+.sf-lot-dialog .sf-dates>div{display:flex!important;gap:6px;flex-wrap:wrap;margin:6px 0}
+#manualProductPanel#manualProductPanel#manualProductPanel dialog .sf-dates :is(input,select),#manualProductPanel#manualProductPanel#manualProductPanel dialog .lot-body input{min-width:0!important;max-width:100%!important;height:36px!important;box-sizing:border-box}
+#manualProductPanel#manualProductPanel#manualProductPanel dialog .sf-dates :is(input,select){flex:1 1 125px;width:100%!important}
+#manualProductPanel#manualProductPanel#manualProductPanel dialog .sf-dates input[type=number]{flex:0 1 65px}
+.sf-expiry-open{min-height:34px;white-space:normal!important;font-variant-numeric:tabular-nums;padding:4px 6px!important}
+.sf-expiry-open[data-tone=warn]{color:#8e5400;background:#fff8e7;border-color:#f2dbab}
+.sf-expiry-open[data-tone=bad]{color:#a43231;border-color:#eac0bd;background:#fff6f5}
+#bbCarryLines .bb-carry-item{grid-template-columns:minmax(0,1fr) repeat(2,minmax(68px,15%)) minmax(82px,17%)}
+#bbCarryLines .bb-carry-item:has(label[hidden]){grid-template-columns:minmax(0,1fr) minmax(68px,19%) minmax(80px,19%)}
+#bbCarryLines input{text-align:center}
+#manualProductPanel .sf-table .bb-back-sale-number{display:none!important}
+#manualProductPanel .sf-table tr:first-child th.sf-exp{white-space:nowrap!important}
+@media(max-width:660px){
+ #bbCarryLines .bb-carry-item{grid-template-columns:1fr 1fr 1.25fr;padding:7px 0;gap:6px}
+ #bbCarryLines .bb-carry-item:has(label[hidden]){grid-template-columns:1fr 1fr}
+ #bbCarryLines .bb-carry-item .bb-carry-desc{grid-column:1/-1}
+}
+body.bb-stock-mobile .page .card .field>label,body.bb-stock-mobile .page #status,body.bb-stock-mobile .page .helper{font-size:clamp(11px,2.9vw,13px)!important;line-height:1.35!important}
+body.bb-stock-mobile .page .card .field :is(select,input:not([type=checkbox]),textarea){font-size:clamp(12px,3.25vw,14px)!important;min-width:0!important;max-width:100%!important}
+body.bb-stock-mobile .page #damageFields .flow-toggle{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:0!important}
+body.bb-stock-mobile .page #damageFields .flow-toggle .flow-btn,body.bb-stock-mobile .page :is(#flowInBtn,#flowOutBtn){display:flex!important;justify-content:center;align-items:center;min-width:0!important;min-height:38px!important;height:auto!important;width:100%!important;padding:7px 4px!important;font:650 clamp(11px,3vw,14px)/1.25 system-ui!important;white-space:normal!important;border-radius:8px!important;gap:4px!important}
+body.bb-stock-mobile #damageFields .flow-btn .sf-icon{margin:0!important;flex:none}
+body.bb-stock-mobile #damageFields .flow-btn.active{background:#174778!important;color:#fff!important}
+body.bb-stock-mobile .page .card button:not(#purchaseReceivingPanel *,.remove,.bb-mobile-category-btn,.bb-drag-handle,.flow-btn,.bb-mobile-note-toggle,[hidden]){min-width:0!important;min-height:34px!important;height:auto!important;max-width:100%!important;white-space:normal!important;font-size:clamp(11.5px,3vw,13px)!important;line-height:1.25!important;padding:6px 8px!important}
+body.bb-stock-mobile .page .card #bbMobileAddProductBtn{width:auto!important;border-radius:8px!important;background:#174d80!important;color:#fff!important;padding:6px 10px!important}
+body.bb-stock-mobile .page .bb-products-card:has(#manualProductPanel:not([hidden])){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px;align-items:center}
+body.bb-stock-mobile .page .bb-products-card>*{min-width:0;grid-column:1/-1}
+body.bb-stock-mobile .page .bb-products-card>.section-title{grid-column:1;grid-row:1;margin:0!important;font-size:14px!important}
+body.bb-stock-mobile .page .bb-products-card>#bbMobileProductLauncher{grid-column:2;grid-row:1;margin:0!important;padding:0!important;width:auto!important}
+body.bb-stock-mobile .page #bbMobileProductLauncher[hidden]{display:none!important}
+body.bb-stock-mobile .page .bb-mobile-category-btn{font-size:clamp(11px,2.8vw,13px)!important;min-height:36px!important;white-space:normal!important}
+body.bb-stock-mobile .actions:has(#saveBtn){grid-template-columns:minmax(52px,.7fr) 40px minmax(0,2fr)!important;gap:6px!important;padding:7px 9px max(7px,env(safe-area-inset-bottom))!important}
+body.bb-stock-mobile .actions :is(#saveBtn,#clearBtn){font-size:clamp(12px,3vw,14px)!important;min-width:0!important;white-space:normal!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-table.sf-phone{width:100%!important;min-width:0!important;display:block!important;table-layout:auto!important;counter-reset:sf}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone :is(thead,tbody){display:block!important;width:100%!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(48px,14vw,88px) clamp(70px,21vw,110px) 32px!important;align-items:center!important;gap:4px!important;position:relative!important;width:100%!important;margin:0!important;padding:5px 0!important;border:0!important;border-bottom:1px solid #dbe5ef!important;border-radius:0!important;box-sizing:border-box}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone thead tr{background:#edf4fb!important;counter-increment:none!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone.sf-has-z tr{grid-template-columns:minmax(0,1fr) clamp(40px,12vw,76px) clamp(40px,12vw,76px) clamp(65px,18vw,104px) 32px!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>:is(th,td){display:none!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>:is([data-slot],.sf-exp,.empty):not(.sf-hide){display:block!important;position:relative!important;grid-area:auto!important;inset:auto!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:normal!important;text-align:center!important;border:0!important;padding:0!important;box-shadow:none!important;overflow-wrap:anywhere;font:600 clamp(11px,3vw,13px)/1.35 system-ui!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>.empty{grid-column:1/-1!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>[data-slot=name]:first-child{padding-left:24px!important;text-align:left!important;background:transparent!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>[data-slot=name]:first-child:before{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;width:22px!important;min-width:0!important;margin:0!important;text-align:center!important;font-size:11px!important;color:#56728a!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>th[data-slot=name]:first-child:before{content:'No.'!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>[data-slot=name] strong{font-size:clamp(11.5px,3vw,14px)!important;line-height:1.3!important;white-space:normal!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>[data-slot=name]:not(.mixed)>div{display:none!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>[data-slot=remove]{order:5!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>th[data-short]{font-size:0!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>th[data-short]:after{content:attr(data-short);font-size:11px!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>td>input{width:100%!important;min-width:0!important;font-size:14px!important;min-height:34px!important;padding:3px!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>td>.sf-expiry-open{width:100%!important;min-width:0!important;font-size:11px!important;min-height:34px!important;padding:3px 1px!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone .remove{width:32px!important;min-height:34px!important;padding:0!important;font-size:19px!important;background:#fff5f5!important;border:1px solid #f2cdce!important;color:#ac3544!important;border-radius:7px}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr:has(.bb-source-split)>td:has(.bb-source-split){grid-row:2!important;grid-column:1/-1!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr:has(.bb-source-split)>.sf-exp{grid-column:3!important}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone .bb-source-split{display:flex!important;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone .bb-source-split label{flex:1;min-width:0}
+@media(max-width:359px){
+ body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone.sf-has-z tr{grid-template-columns:minmax(0,1fr) 44px 44px 34px!important}
+ body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone.sf-has-z tr>.sf-exp{grid-column:1/4!important;grid-row:2!important}
+ body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone.sf-has-z thead tr>.sf-exp{display:none!important}
+}
+
+body.bb-stock-mobile #manualProductPanel .sf-phone .bb-source-split{min-width:0!important;width:100%}
+body.bb-stock-mobile #manualProductPanel .sf-phone .bb-source-split .bb-source-total{flex-basis:100%}
+body.bb-stock-mobile .bb-mobile-sheet{width:min(100%,540px)!important;max-width:100%!important;max-height:90dvh!important;overflow-y:auto;box-sizing:border-box}
+body.bb-stock-mobile .bb-mobile-sheet button:not(.bb-mobile-sheet-close){min-width:0!important;max-width:100%!important;min-height:38px!important;height:auto!important;white-space:normal!important;font-size:clamp(12px,3.25vw,14px)!important;line-height:1.35!important;padding:7px!important;overflow-wrap:anywhere}
+body.bb-stock-mobile .bb-mobile-sheet :is(input,select){min-width:0!important;max-width:100%!important;box-sizing:border-box}
+body.bb-stock-mobile .page :is(.grid,.field,.card,.bb-work-card,.bb-products-card,.actions)>*{min-width:0;max-width:100%;box-sizing:border-box}
+body.bb-stock-mobile .page :is(.actions,.card) button{overflow-wrap:anywhere}
+body.bb-stock-mobile #manualProductPanel .sf-phone .sf-lot-dialog{max-width:94vw!important}
+body.bb-stock-mobile #manualProductPanel .sf-phone .sf-lot-dialog:not([open]){display:none!important}
+body.bb-stock-mobile .bb-mobile-sheet .bb-mobile-product-choice>span:first-child{white-space:normal;overflow-wrap:anywhere}
+body.bb-stock-mobile .bb-mobile-sheet .bb-mobile-product-choice strong{font-size:clamp(12px,3.25vw,14px)}
+body.bb-stock-mobile .bb-mobile-sheet .bb-mobile-product-choice>span:last-child{max-width:36vw;overflow-wrap:anywhere;white-space:normal}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>td>input{text-align:center!important;box-sizing:border-box}
+body.bb-stock-mobile #manualProductPanel#manualProductPanel#manualProductPanel .sf-phone tr>td>strong{overflow-wrap:anywhere}

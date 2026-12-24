@@ -11,7 +11,7 @@ function decorate(){
   [...body.querySelectorAll('tr')].forEach((tr,i)=>{
     if(tr.querySelector('td.empty')||tr.dataset.bbBackSaleEdit==='1')return;
     const cells=tr.querySelectorAll('td');
-    if(cells.length!==7)return; // Do not interfere with Batch Stock or other movement tables.
+    if(cells.length<7)return; // Do not interfere with Batch Stock or other movement tables.
     tr.dataset.bbBackSaleEdit='1';
     tr.dataset.bbBackSaleIndex=String(i);
     const name=cells[0].querySelector('strong');

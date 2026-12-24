@@ -1,0 +1,11 @@
+.lot-box,.lot-body{min-width:0;grid-column:1/-1;width:100%;box-sizing:border-box}
+.lot-box>summary,.plan-history>summary{cursor:pointer;color:#17644f;font:600 12px/1.4 system-ui;padding:6px 2px;white-space:normal}
+.lot-box>summary[data-tone=warn]{color:#925200}.lot-box>summary[data-tone=bad]{color:#a23435}
+.lot-body{padding:6px;background:#f3f8fc;border:1px solid #d5e2ee;border-radius:9px;color:#193c61;font:12px/1.4 system-ui;white-space:normal}
+.lot-grid,.lot-manual{display:grid;align-items:center;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:5px;padding:3px 0;text-align:center}
+.lot-grid>*:first-child{text-align:left;overflow-wrap:anywhere}
+.lot-grid b{font-size:11px;overflow-wrap:anywhere}
+.lot-body :is(input,button){box-sizing:border-box;min-width:0!important;min-height:34px!important;text-align:center!important;font:600 12px/1.2 system-ui!important;border:1px solid #c6d6e7!important;background:white;color:#124d7e;border-radius:7px;padding:4px!important}
+.lot-body input{width:100%!important}.lot-body input:disabled{background:#e5e9ed}
+.lot-body button{width:auto!important;margin:4px 3px!important;white-space:normal!important}
+.plan-history p{white-space:pre-line}

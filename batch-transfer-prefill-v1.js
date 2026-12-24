@@ -145,7 +145,7 @@ function init(){
           shortfalls.push((product.productName||code)+': planned '+qty+', Purchased available '+purchasedAvailable+(zeroAvailable>0?', Zero-Cost available '+zeroAvailable:''));
         }
         return {
-          productCode:product.productCode,
+          productCode:product.productCode,expiryParts:x.expiryParts,expirySource:p.expirySource,
           productName:product.productName,
           unit:product.unit,
           qty,

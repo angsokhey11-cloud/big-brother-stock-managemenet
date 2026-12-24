@@ -257,7 +257,7 @@ async function save(){
   }
   saving=true;setButtons(true);status('Posting stock transfer transaction…');
   try{
-    const result=await rpc('bb_flow_save',{p_payload:{movementType:'BATCH_TRANSFER',
+    const result=await rpc('bb_flow_save',{p_payload:{movementType:'BATCH_TRANSFER',expiryPlanVersion:1,
       requestId:pending.id,sourceBatchId:source.batchId,targetBatchId:dest.batchId,
       activityDate,items
     }});

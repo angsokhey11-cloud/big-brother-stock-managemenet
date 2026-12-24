@@ -62,7 +62,7 @@ ${marker}`;
     }
     if(view==='damaged')pageScripts+='<scr'+'ipt src="damaged-stock-page.js?v=20260910-1"></scr'+'ipt>\n';
 
-    if(view==='keyin')pageScripts+='<scr'+'ipt src="expiry-lots.js?v=1"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=1"><scr'+'ipt src="stock-flow.js?v=20261224-lots1" ></scr'+'ipt>';
+    if(view==='keyin')pageScripts+='<scr'+'ipt src="expiry-lots.js?v=1"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow.js?v=20261224-lots1" ></scr'+'ipt>';
     html=html.slice(0,bodyClose)+pageScripts+html.slice(bodyClose);
     if(view==='keyin')html=html.replace('<html lang="en">','<html lang="en" data-bb-stock-flow-boot="loading">').replace('<title>BIG BROTHER — Stock Management Zero-Cost Batch V3</title>','<title>BIG BROTHER — Stock-Flow</title>');
     document.open();document.write(html);document.close();

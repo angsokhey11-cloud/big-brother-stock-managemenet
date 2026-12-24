@@ -1043,7 +1043,7 @@ try{
  const backSaleEditor='\n\n<script src="mobile-back-sale-edit-v1.js?v=20261224-lots1"><\/script>\n';
  const sourceSelectorScript='\n<script src="back-sale-source-selector-v1.js?v=20261101-single-source2"><\/script>\n';
  const carryForwardScript='\n<script src="batch-existing-rollover-keyin-v1.js?v=20261224-lots1"><\/script>\n';
- html=html.slice(0,bodyClose)+scripts+prefillScripts+compactBatchCss+backSaleEditor+sourceSelectorScript+carryForwardScript+'\n<script src="batch-selling-window-keyin-v1.js?v=20261112-issue1"><\/script>\n'+'<scr'+'ipt src="expiry-lots.js?v=1"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=1"><scr'+'ipt src="stock-flow.js?v=20261224-lots1" ></scr'+'ipt>'+html.slice(bodyClose);
+ html=html.slice(0,bodyClose)+scripts+prefillScripts+compactBatchCss+backSaleEditor+sourceSelectorScript+carryForwardScript+'\n<script src="batch-selling-window-keyin-v1.js?v=20261112-issue1"><\/script>\n'+'<scr'+'ipt src="expiry-lots.js?v=1"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow.js?v=20261224-lots1" ></scr'+'ipt>'+html.slice(bodyClose);
  html=html.replace('<html lang="en">','<html lang="en" data-bb-stock-flow-boot="loading">');
  document.open();document.write(html);document.close();
 }catch(error){

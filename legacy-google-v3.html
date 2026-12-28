@@ -155,7 +155,7 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
           <div class="helper">Select the purchaser's saved Purchase. Items load automatically.</div>
         </div>
         <div class="field">
-          <label>Supplier / Client</label>
+          <label>Supplier</label>
           <input id="purchaseClientName" readonly placeholder="Auto from Purchase">
         </div>
         <div class="field">
@@ -164,7 +164,7 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
           <div id="purchaseDateDisplay" class="helper">-</div>
         </div>
         <div class="field">
-          <label>Client Invoice No.</label>
+          <label>Supplier Invoice No.</label>
           <input id="purchaseInvoiceView" readonly placeholder="Auto">
         </div>
       </div>
@@ -172,10 +172,10 @@ td.amount,th.amount{text-align:right}.empty{padding:22px!important;text-align:ce
 
     <div id="receiveClientFields" class="dynamic" hidden>
       <div class="grid">
-        <div class="field"><label>Client</label><select id="receiveClient"><option value="">Select Client</option></select></div>
+        <div class="field"><label>Supplier</label><select id="receiveClient"><option value="">Select Supplier</option></select></div>
       </div>
       <div id="receiveClientDetail" class="client-detail" hidden>
-        <div class="box"><small>Client ID / Code</small><strong id="clientDetailId">-</strong></div>
+        <div class="box"><small>Supplier ID / Code</small><strong id="clientDetailId">-</strong></div>
         <div class="box"><small>Contact Person</small><strong id="clientDetailContact">-</strong></div>
         <div class="box"><small>Phone</small><strong id="clientDetailPhone">-</strong></div>
         <div class="box"><small>Currency / Payment</small><strong id="clientDetailTerms">-</strong></div>
@@ -1157,7 +1157,7 @@ function fillSelectors(){
   $("driverSelect").innerHTML=selectOptions(drivers,x=>x.staffName+" — "+x.staffId,"Select Driver 1");
   $("driver2Select").innerHTML=selectOptions(drivers,x=>x.staffName+" — "+x.staffId,"No Driver 2");
   $("staffAllowanceSelect").innerHTML=selectOptions(staff,x=>x.staffName+" — "+x.staffId,"Select Staff");
-  $("receiveClient").innerHTML=selectOptions(clients,x=>x.clientName+(x.clientId?" — "+x.clientId:""),"Select Client");
+  $("receiveClient").innerHTML=selectOptions(clients,x=>x.clientName+(x.clientId?" — "+x.clientId:""),"Select Supplier");
   fillPurchaseSelect();
   fillBatchSelect();
   setDefaultWarehouseLocation();
@@ -1642,7 +1642,7 @@ function updateProductAvailability(){
 const FLOW_CATEGORIES={
   INFLOW:[
     {value:"PURCHASE",label:"Purchase"},
-    {value:"RECEIVE_FROM_CLIENT",label:"Receive from Client"},
+    {value:"RECEIVE_FROM_CLIENT",label:"Receive from Suppliers"},
     {value:"BACK_SALE",label:"Back Sale"}
   ],
   OUTFLOW:[
@@ -1725,7 +1725,7 @@ function setDamageSource(s){
   items=[];renderItems();updateProductAvailability();updatePreview();
 }
 function movementLabel(){
-  const x={PURCHASE:"Purchase → Warehouse",RECEIVE_FROM_CLIENT:"Client → Warehouse",BACK_SALE:"Batch Return → Warehouse",
+  const x={PURCHASE:"Purchase → Warehouse",RECEIVE_FROM_CLIENT:"Supplier → Warehouse",BACK_SALE:"Batch Return → Warehouse",
     BATCH_STOCK:"Warehouse → Batch",DIRECT_SALE:"Warehouse → Customer",
     STAFF_ALLOWANCE:"Warehouse → Staff"};
   if(movementType==="STOCK_DAMAGE")return damageSource==="BATCH"?"Batch Damage → Damaged":"Warehouse → Damaged";
@@ -1892,7 +1892,7 @@ function validate(d){
     return"Add at least one Product.";
   }
 
-  if(movementType==="RECEIVE_FROM_CLIENT"&&!d.clientName)return"Client is required.";
+  if(movementType==="RECEIVE_FROM_CLIENT"&&!d.clientName)return"Supplier is required.";
   if(movementType==="BATCH_STOCK"){
     if(!d.salesmanStaffId)return"Salesman is required.";
     if(!d.driverStaffId)return"Driver is required.";

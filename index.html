@@ -47,11 +47,11 @@ ${marker}`;
     if(view==='keyin'){
       pageScripts+='<scr'+'ipt src="batch-incentive-mode-v1.js?v=20260918-1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="back-sale-live-remaining.js?v=20260912-live-remaining-1"></scr'+'ipt>\n';
-      pageScripts+='<scr'+'ipt src="damaged-clearance-keyin.js?v=20261227-stockreadv2"></scr'+'ipt>\n';
+      pageScripts+='<scr'+'ipt src="damaged-clearance-keyin.js?v=20261228-accounting-fixes"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="damaged-exchange-receive-keyin.js?v=20260910-3"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="customer-borrow-keyin-v1.js?v=20261227-stockloan1"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="batch-transaction-date-v1.js?v=20261002-1"></scr'+'ipt>\n';
-      pageScripts+='<scr'+'ipt src="desktop-keyin-parity-v1.js?v=20261227-stockreadv2"></scr'+'ipt>\n';
+      pageScripts+='<scr'+'ipt src="desktop-keyin-parity-v1.js?v=20261228-accounting-fixes"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="unified-prefill.js?v=20261227-prefillv2"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="stock-allocation-prefill-v1.js?v=20261227-prefillv2"></scr'+'ipt>\n';
       pageScripts+='<scr'+'ipt src="batch-transfer-prefill-v1.js?v=20261227-prefillv2"></scr'+'ipt>\n';
@@ -63,7 +63,7 @@ ${marker}`;
     }
     if(view==='damaged')pageScripts+='<scr'+'ipt src="damaged-stock-page.js?v=20260910-1"></scr'+'ipt>\n';
 
-    if(view==='keyin')pageScripts+='<scr'+'ipt src="expiry-lots.js?v=20261227-inventoryv2"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow-contract.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-quantity-picker.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-flow.js?v=20261227-stockreadv2" ></scr'+'ipt>';
+    if(view==='keyin')pageScripts+='<scr'+'ipt src="expiry-lots.js?v=20261227-inventoryv2"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow-contract.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-quantity-picker.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-flow.js?v=20261228-accounting-fixes" ></scr'+'ipt>';
     html=html.slice(0,bodyClose)+pageScripts+html.slice(bodyClose);
     if(view==='keyin')html=html.replace('<html lang="en">','<html lang="en" data-bb-stock-flow-boot="loading">').replace('<title>BIG BROTHER — Stock Management Zero-Cost Batch V3</title>','<title>BIG BROTHER — Stock-Flow</title>');
     document.open();document.write(html);document.close();

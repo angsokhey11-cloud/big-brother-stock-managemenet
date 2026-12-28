@@ -3,21 +3,21 @@
    DAMAGED STOCK CLEARED — KEYIN V3
 
    OUTFLOW / TRANSFER
-   -> Damaged Stock Cleared
+   -> Stock Damage Clearance
 
    CLEARANCE TYPES:
 
    1. DEDUCT_AS_COST
-      - No Client required
+      - No Supplier required
       - No document required
 
    2. CLIENT_BUY_BACK
-      - Client / Supplier required
+      - Supplier required
       - Recovery Document No. required
       - Creates Recovery Pending work item
 
    3. EXCHANGE_FOR_GOOD_PRODUCTS
-      - Client / Supplier required
+      - Supplier required
       - Exchange Document No. required
       - Creates Exchange Pending work item
 
@@ -340,7 +340,7 @@
           TYPE,
 
         label:
-          "Damaged Stock Cleared"
+          "Stock Damage Clearance"
 
       });
 
@@ -485,7 +485,7 @@
               margin-bottom:9px;
             "
           >
-            Client / Supplier Information
+            Supplier Information
           </div>
 
 
@@ -497,7 +497,7 @@
             <div class="field">
 
               <label>
-                Client / Supplier
+                Supplier
               </label>
 
               <select
@@ -506,7 +506,7 @@
               >
 
                 <option value="">
-                  Loading Clients...
+                  Loading Suppliers...
                 </option>
 
               </select>
@@ -515,7 +515,7 @@
                 id="damageRecoveryClientHelp"
                 class="helper"
               >
-                Select Client / Supplier.
+                Select Supplier.
               </div>
 
             </div>
@@ -566,7 +566,7 @@
             <div class="box">
 
               <small>
-                Client ID
+                Supplier ID
               </small>
 
               <strong
@@ -581,7 +581,7 @@
             <div class="box">
 
               <small>
-                Client Name
+                Supplier Name
               </small>
 
               <strong
@@ -596,7 +596,7 @@
             <div class="box">
 
               <small>
-                Client Code
+                Supplier Code
               </small>
 
               <strong
@@ -974,7 +974,7 @@
     select.innerHTML =
 
       '<option value="">' +
-      'Loading Clients...' +
+      'Loading Suppliers...' +
       '</option>';
 
 
@@ -983,10 +983,10 @@
 
       /*
        * Existing RPC name says exchange,
-       * but it returns the common active Client Master.
+       * but it returns the common active Supplier Master.
        *
        * We reuse it for both:
-       * - Client Buy Back
+       * - Return to Supplier
        * - Exchange for Good products
        */
 
@@ -1024,17 +1024,17 @@
 
             ? (
                 recoveryClients.length +
-                " active Client" +
+                " active Supplier" +
                 (
                   recoveryClients.length === 1
                     ? ""
                     : "s"
                 ) +
-                " available from Client Master."
+                " available from Supplier Master."
               )
 
             : (
-                "No active Clients are available."
+                "No active Suppliers are available."
               );
 
       }
@@ -1052,7 +1052,7 @@
       select.innerHTML =
 
         '<option value="">' +
-        'Could not load Clients' +
+        'Could not load Suppliers' +
         '</option>';
 
 
@@ -1118,7 +1118,7 @@
     select.innerHTML =
 
       '<option value="">' +
-      'Select Client / Supplier' +
+      'Select Supplier' +
       '</option>'
 
       +
@@ -1471,7 +1471,7 @@
       byId(
         "damageRecoveryTitle"
       ).textContent =
-        "💳 Client Buy Back Recovery Information";
+        "💳 Return to Supplier Recovery Information";
 
 
       byId(
@@ -1489,7 +1489,7 @@
       byId(
         "damageRecoveryDocumentHelp"
       ).textContent =
-        "Required for Client Buy Back recovery.";
+        "Required for Return to Supplier recovery.";
 
 
       byId(
@@ -1543,7 +1543,7 @@
         "damageRecoveryMessage"
       ).textContent =
 
-        "✓ This Client and Exchange Document will stay " +
+        "✓ This Supplier and Exchange Document will stay " +
         "linked to the Exchange Pending record until the " +
         "physical replacement stock is received.";
 
@@ -1643,7 +1643,7 @@
       ) {
 
         save.textContent =
-          "Save Damaged Stock Cleared";
+          "Save Stock Damage Clearance";
 
       }
 
@@ -1675,7 +1675,7 @@
         &&
 
         save.textContent ===
-          "Save Damaged Stock Cleared"
+          "Save Stock Damage Clearance"
 
       ) {
 
@@ -2290,7 +2290,7 @@
         ) {
 
           return (
-            "Client / Supplier list is not available yet."
+            "Supplier list is not available yet."
           );
 
         }
@@ -2303,7 +2303,7 @@
         ) {
 
           return (
-            "Select the Client / Supplier for this transaction."
+            "Select the Supplier for this transaction."
           );
 
         }
@@ -2314,7 +2314,7 @@
         ) {
 
           return (
-            "Selected Client / Supplier is not available in Client Master."
+            "Selected Supplier is not available in Supplier Master."
           );
 
         }
@@ -2340,7 +2340,7 @@
         ) {
 
           return (
-            "Recovery Document No. is required for Client Buy Back."
+            "Recovery Document No. is required for Return to Supplier."
           );
 
         }

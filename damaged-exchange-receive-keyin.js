@@ -339,7 +339,7 @@
           </div>
 
           <div class="box">
-            <small>Client / Supplier</small>
+            <small>Supplier</small>
             <strong id="damageExchangeClient">-</strong>
           </div>
 

@@ -323,7 +323,7 @@ function editor(item,src,allow,container){
  const code=item.replacementProductCode||item.productCode||item.dataset?.code;
  let s=state.get(item);
  if(!s||s.src!==src||s.code!==code){
- s={src,code,parts:[{expiryDate:item.expiryDate||'',qty:''}]};state.set(item,s);
+ s={src,code,parts:item.expirySource===src&&item.expiryParts?.length?item.expiryParts.map(p=>({...p})):[{expiryDate:item.expiryDate||'',qty:''}]};state.set(item,s);
  }
  const root=node('div',null,'sf-dates');container.append(root);
  function draw(){
@@ -382,9 +382,9 @@ function expiryControl(item,src,allow,container,carry=false){
  container.append(launch,dialog);
  function show(parts,err){
   const n=parts.length,unknown=parts.some(p=>p.expiryDate==='unknown');
-  const label=err?'Review':!n||!parts[0].expiryDate?'Select':n>1?n+' dates':unknown?'Unknown':format(parts[0].expiryDate);
+  const selected=parts.filter(p=>p.expiryDate);const label=err?'Review':!selected.length?'Select expiry':selected.map(p=>format(p.expiryDate)+(n>1?' ('+p.qty+')':'')).join(' · ');
   if(launch.textContent!==label)launch.textContent=label;
-  launch.dataset.tone=err?'bad':unknown?'warn':'ok';
+  launch.style.whiteSpace='normal';launch.title=label;launch.dataset.tone=err?'bad':unknown?'warn':'ok';
   const text=(cfg?cfg+' · ':'')+(qty()||0)+' '+(item.unit||'units')+(err?' · '+err:'');
   if(hint.textContent!==text)hint.textContent=text
  }
@@ -407,7 +407,7 @@ function expiryControl(item,src,allow,container,carry=false){
   editor(item,src,allow,content);
   const refresh=()=>show(state.get(item)?.parts||[],null);
   refresh();content.addEventListener('change',()=>queueMicrotask(refresh),true);content.addEventListener('click',()=>queueMicrotask(refresh),true);
-  if(src)dates(src).then(refresh).catch(()=>{})
+  if(src)dates(src).then(map=>{refresh();if(!state.get(item)?.parts.some(p=>p.expiryDate)&&movementType==='STOCK_DAMAGE'){const ds=map[code]||[];if(ds.length)launch.textContent='Select expiry · '+ds.map(format).join(' / ');}}).catch(()=>{})
  }
 }
 
@@ -444,7 +444,7 @@ const loadReport=button('Load Damage Report',async()=>{
  if(!(result.items||[]).length)throw Error('No pending damage for this batch.');
  window.flowReported=true;await window.flowRefreshReports();
  if(selectedBatch()?.batchId!==id||!window.BBReportedDamageReceiving.ready())throw Error('Reopen the pending batch.');
- items=result.items.filter(x=>+x.currentDamageQty>0).map(x=>({...products.find(p=>p.productCode===x.productCode),productName:x.productName||x.productCode,productCode:x.productCode,qty:+x.currentDamageQty,unitCost:0,availableBefore:+x.currentDamageQty}));
+ items=result.items.filter(x=>+x.currentDamageQty>0).map(x=>({...products.find(p=>p.productCode===x.productCode),productName:x.productName||x.productCode,productCode:x.productCode,qty:+x.currentDamageQty,unitCost:0,availableBefore:+x.currentDamageQty,expirySource:'D:HELD:'+id,expiryParts:(x.expiryLots||[]).map(l=>({expiryDate:l.expiryDate,qty:Number(l.qty)}))}));
  renderItems();updatePreview();sync();
  }catch(e){warn(e)}
 });

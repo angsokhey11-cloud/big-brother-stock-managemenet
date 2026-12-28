@@ -13,26 +13,26 @@
 const $=id=>document.getElementById(id);
 const categories=[
  {value:'PURCHASE',flow:'INFLOW',icon:'🛒',label:'Purchase'},
- {value:'RECEIVE_FROM_CLIENT',flow:'INFLOW',icon:'📦',label:'Receive from Client'},
- {value:'CUSTOMER_BORROW',flow:'INFLOW',icon:'🤝',label:'Borrow Stock'},
+ {value:'RECEIVE_FROM_CLIENT',flow:'INFLOW',icon:'📦',label:'Receive from Suppliers'},
+ {value:'CUSTOMER_BORROW',flow:'INFLOW',icon:'🤝',label:'Stock Loan Received'},
  {value:'BACK_SALE',flow:'INFLOW',icon:'↩',label:'Back Sale'},
  {value:'DAMAGE_EXCHANGE_RECEIVE',flow:'INFLOW',icon:'🔄',label:'Damage Exchange Received'},
  {value:'BATCH_STOCK',flow:'OUTFLOW',icon:'🚚',label:'Batch Stock'},
- {value:'CUSTOMER_BORROW_CLEAR',flow:'OUTFLOW',icon:'↪',label:'Clear Borrow'},
+ {value:'CUSTOMER_BORROW_CLEAR',flow:'OUTFLOW',icon:'↪',label:'Stock Loan Return'},
  {value:'STOCK_DAMAGE',flow:'OUTFLOW',icon:'⚠️',label:'Stock Damage'},
  {value:'STAFF_ALLOWANCE',flow:'OUTFLOW',icon:'👤',label:'Staff Allowance'},
- {value:'DAMAGE_CLEAR',flow:'OUTFLOW',icon:'🗑️',label:'Damaged Stock Cleared'}
+ {value:'DAMAGE_CLEAR',flow:'OUTFLOW',icon:'🗑️',label:'Stock Damage Clearance'}
 ];
 const titles={
  PURCHASE:['🛒 Purchase Receiving','📦 Products Receiving'],
- RECEIVE_FROM_CLIENT:['📦 Receive from Client','📦 Products'],
- CUSTOMER_BORROW:['🤝 Borrow Stock from Customer','📦 Borrowed Products'],
+ RECEIVE_FROM_CLIENT:['📦 Receive from Suppliers','📦 Products'],
+ CUSTOMER_BORROW:['🤝 Stock Loan Received','📦 Borrowed Products'],
  BACK_SALE:['↩ Back Sale','📦 Batch Return Products'],
  BATCH_STOCK:['🚚 Batch Stock to Salesman','📦 Batch Products'],
- CUSTOMER_BORROW_CLEAR:['↪ Clear Borrowed Stock','📦 Return Products'],
+ CUSTOMER_BORROW_CLEAR:['↪ Stock Loan Return','📦 Return Products'],
  STOCK_DAMAGE:['⚠️ Stock Damage','📦 Damage Products'],
  STAFF_ALLOWANCE:['👤 Staff Allowance','📦 Allowance Products'],
- DAMAGE_CLEAR:['🗑️ Damaged Stock Cleared','📦 Damaged Products'],
+ DAMAGE_CLEAR:['🗑️ Stock Damage Clearance','📦 Damaged Products'],
  DAMAGE_EXCHANGE_RECEIVE:['🔄 Damage Exchange Received','📦 Exchange Receiving Items']
 };
 const clean=v=>String(v==null?'':v).trim();
@@ -503,7 +503,7 @@ async function loadClientProducts(force){
   }catch(error){
     clientProductRows=[];
     clientProductClientId=id;
-    if(typeof setStatus==='function')setStatus(clean(error?.message)||'Could not load Client products.','error');
+    if(typeof setStatus==='function')setStatus(clean(error?.message)||'Could not load Supplier products.','error');
     return [];
   }finally{
     clientProductLoading=false;
@@ -531,7 +531,7 @@ function defaultProductCompare(a,b){
   return clean(a?.productName).localeCompare(clean(b?.productName));
 }
 
-// Damaged Stock Cleared uses the actual remaining ORIGINAL damage-source balances,
+// Stock Damage Clearance uses the actual remaining ORIGINAL damage-source balances,
  // not current warehouse or batch stock. Fail closed if the server cannot load them.
  let bbDamageSourceByCode=Object.create(null);
  async function bbLoadDamageSourceBalances(){
@@ -576,7 +576,7 @@ function mobilePool(){
 function availabilityText(product){
   const t=movement();
   if(window.BBUnifiedStockPicker?.active())return 'Available '+window.BBUnifiedStockPicker.available(product.productCode).toLocaleString('en-US',{maximumFractionDigits:6});
-  if(t==='RECEIVE_FROM_CLIENT')return 'Client product';
+  if(t==='RECEIVE_FROM_CLIENT')return 'Supplier product';
   if(t==='CUSTOMER_BORROW')return 'Borrow into Batch';
   if(t==='CUSTOMER_BORROW_CLEAR'){
     try{return 'Batch '+fmtQty(currentAvailable(product.productCode))}catch(_){return 'Current Batch'}
@@ -697,7 +697,7 @@ async function openProductPicker(){
   if(t==='RECEIVE_FROM_CLIENT'){
     const client=selectedClient();
     if(!client){
-      if(typeof setStatus==='function')setStatus('Select a Client first.','error');
+      if(typeof setStatus==='function')setStatus('Select a Supplier first.','error');
       return;
     }
     await loadClientProducts(false);
@@ -733,7 +733,7 @@ function renderProductPicker(){
       '<span><strong>'+esc(product.productName||product.productCode)+'</strong><small>'+esc(product.productCode)+(product.unit?' · '+esc(product.unit):'')+'</small></span>'+
       '<span class="avail">'+esc(availabilityText(product))+'</span>'+
     '</button>'
-  ).join(''):'<div class="bb-mobile-empty">'+(movement()==='RECEIVE_FROM_CLIENT'?'No linked products available for this Client.':'No available products for this movement.')+'</div>';
+  ).join(''):'<div class="bb-mobile-empty">'+(movement()==='RECEIVE_FROM_CLIENT'?'No linked products available for this Supplier.':'No available products for this movement.')+'</div>';
 }
 function chooseProduct(code){
   const product=mobilePool().find(p=>clean(p.productCode)===clean(code));

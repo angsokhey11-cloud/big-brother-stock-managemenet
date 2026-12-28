@@ -354,7 +354,7 @@ function syncCustomFields(){
 try{
   if(typeof FLOW_CATEGORIES!=='undefined'){
     if(!FLOW_CATEGORIES.INFLOW.some(x=>x.value===BORROW)){
-      FLOW_CATEGORIES.INFLOW.push({value:BORROW,label:'Stock Loan'});
+      FLOW_CATEGORIES.INFLOW.push({value:BORROW,label:'Stock Loan Received'});
     }
     if(!FLOW_CATEGORIES.OUTFLOW.some(x=>x.value===CLEAR)){
       FLOW_CATEGORIES.OUTFLOW.push({value:CLEAR,label:'Stock Loan Return'});

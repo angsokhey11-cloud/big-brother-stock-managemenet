@@ -22,7 +22,7 @@ function available(row,type){
  return null;
 }
 function decorate(){
- if(!active())return;
+ if(!active()||window.BBUnifiedStockPicker?.active())return;
  const body=document.getElementById('itemRows');if(!body)return;
  [...body.querySelectorAll('tr')].forEach((tr,index)=>{
   const item=items[index],cells=tr.querySelectorAll('td');
@@ -91,7 +91,7 @@ if(typeof priorValidate==='function'){
  window.validate=function(payload){
   const error=priorValidate.apply(this,arguments);
   if(error)return error;
-  if(payload?.movementType!=='BACK_SALE')return error;
+  if(payload?.movementType!=='BACK_SALE'||window.BBUnifiedStockPicker?.active())return error;
   for(const line of payload.items||[]){
    const p=Number(line.purchasedQty),z=Number(line.zeroCostQty),qty=Number(line.qty);
    if(line.purchasedQty===undefined||line.zeroCostQty===undefined||

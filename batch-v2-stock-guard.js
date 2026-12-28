@@ -1833,6 +1833,7 @@ function addZeroCostBatchProduct(){
 
 window.addProduct =
 function(){
+  if(window.BBUnifiedStockPicker?.active())return setStatus('Use Add Product to select the unified quantity and review expiry.','error');
 
 
   /* ==========================================================
@@ -2126,6 +2127,36 @@ function saveOriginalHeader(){
 }
 
 
+function renderUnifiedMovement(){
+ saveOriginalHeader();
+ const header=tableHeader(),body=document.getElementById('itemRows');if(!header||!body)return;
+ header.innerHTML='<th>Product</th><th>Code</th><th class="amount">Available</th><th class="amount">Qty</th><th>Movement</th><th></th>';
+ if(!items.length){body.innerHTML='<tr><td colspan="6" class="empty">No products added yet.</td></tr>';return}
+ const picker=window.BBUnifiedStockPicker;
+ const route=movementType==='BATCH_STOCK'?(isBatchTransferSource()?'Source Batch → New Batch':'Warehouse → Batch'):
+  movementType==='BACK_SALE'?'Batch → Warehouse':movementType==='STAFF_ALLOWANCE'?'Warehouse → Staff':movementType==='DAMAGE_CLEAR'?'Damaged → Clearance':'Warehouse → Damaged';
+ body.innerHTML=items.map((item,index)=>`<tr>
+   <td><strong>${h(item.productName)}</strong></td><td>${h(item.productCode)}</td>
+   <td class="amount bb-unified-available">${picker.token()?h(picker.available(item.productCode).toLocaleString('en-US',{maximumFractionDigits:6})):'—'}</td>
+   <td class="amount"><input class="bb-unified-quantity-input" data-index="${index}" aria-label="Quantity for ${h(item.productName)}" type="number" min="0.000001" step="0.000001" required inputmode="decimal" value="${h(item.qty)}" oninput="window.bbUnifiedEditQty(${index},this)"> ${h(item.unit)}</td>
+   <td><span class="badge">${h(route)}</span></td>
+   <td><button class="remove" onclick="removeProduct(${index})">Remove</button></td>
+ </tr>`).join('');
+ try{updatePreview()}catch(_){}
+}
+window.bbUnifiedEditQty=function(index,input){
+ if(!window.BBUnifiedStockPicker?.active()||!items[index])return;
+ const row=items[index],picker=window.BBUnifiedStockPicker;
+ try{
+  const q=picker.read(row.productCode,input.value);
+  row.qty=q.qty;row.availableBefore=q.available;
+  delete row.purchasedQty;delete row.zeroCostQty;
+  input.setCustomValidity('');input.removeAttribute('aria-invalid');input.style.borderColor='';
+  try{updatePreview()}catch(_){}
+ }catch(error){
+  input.setCustomValidity(error.message);input.setAttribute('aria-invalid','true');input.style.borderColor='#d33';
+ }
+};
 function renderBatchHeader(){
 
   saveOriginalHeader();
@@ -2215,6 +2246,7 @@ function restoreOriginalHeader(){
 
 window.renderItems =
 function(){
+  if(window.BBUnifiedStockPicker?.active())return renderUnifiedMovement();
 
   if(
     !isNewBatchStock()
@@ -2463,6 +2495,13 @@ function(){
   }
 
 
+  if(window.BBUnifiedStockPicker?.active()){
+    payload.items=items.map(item=>({productCode:s(item.productCode),productName:s(item.productName),unit:s(item.unit),qty:Number(item.qty),unitCost:0}));
+    payload.stockSource=isBatchTransferSource()?'OPEN_BATCH':'WAREHOUSE';
+    payload.sourceBatchId=isBatchTransferSource()?s(selectedTransferSourceBatch()?.batchId):'';
+    return payload;
+  }
+
   payload.items =
     items.map(
       item =>{
@@ -2575,7 +2614,7 @@ function syncMode(){
     ){
 
       subtitle.textContent =
-        'Physical Stock key-in with separate Purchased and Zero-Cost Batch stock. Sales consume Zero-Cost first.';
+        window.BBUnifiedStockPicker?.active()?'Physical Stock key-in with unified quantities and expiry allocation.':'Physical Stock key-in with separate Purchased and Zero-Cost Batch stock. Sales consume Zero-Cost first.';
 
     }
 
@@ -2591,7 +2630,7 @@ function syncMode(){
     ){
 
       help.textContent =
-        isBatchTransferSource()
+        window.BBUnifiedStockPicker?.active()?'Select stock quantities and verify expiry dates.':isBatchTransferSource()
           ? 'Transfer keeps Purchased Qty and Zero-Cost Qty separate. Warehouse stock is unchanged.'
           : 'Each Batch keeps Purchased Qty and Zero-Cost Qty separately.';
 

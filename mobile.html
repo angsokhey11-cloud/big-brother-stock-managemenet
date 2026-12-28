@@ -113,11 +113,11 @@ const $=id=>document.getElementById(id);
 const categories=[
  {value:'PURCHASE',flow:'INFLOW',icon:'🛒',label:'Purchase'},
  {value:'RECEIVE_FROM_CLIENT',flow:'INFLOW',icon:'📦',label:'Receive from Client'},
- {value:'CUSTOMER_BORROW',flow:'INFLOW',icon:'🤝',label:'Borrow Stock'},
+ {value:'CUSTOMER_BORROW',flow:'INFLOW',icon:'🤝',label:'Stock Loan'},
  {value:'BACK_SALE',flow:'INFLOW',icon:'↩',label:'Back Sale'},
  {value:'DAMAGE_EXCHANGE_RECEIVE',flow:'INFLOW',icon:'🔄',label:'Damage Exchange Received'},
  {value:'BATCH_STOCK',flow:'OUTFLOW',icon:'🚚',label:'Batch Stock'},
- {value:'CUSTOMER_BORROW_CLEAR',flow:'OUTFLOW',icon:'↪',label:'Clear Borrow'},
+ {value:'CUSTOMER_BORROW_CLEAR',flow:'OUTFLOW',icon:'↪',label:'Stock Loan Return'},
  {value:'STOCK_DAMAGE',flow:'OUTFLOW',icon:'⚠️',label:'Stock Damage'},
  {value:'STAFF_ALLOWANCE',flow:'OUTFLOW',icon:'👤',label:'Staff Allowance'},
  {value:'DAMAGE_CLEAR',flow:'OUTFLOW',icon:'🗑️',label:'Damaged Stock Cleared'}
@@ -125,10 +125,10 @@ const categories=[
 const titles={
  PURCHASE:['🛒 Purchase Receiving','📦 Products Receiving'],
  RECEIVE_FROM_CLIENT:['📦 Receive from Client','📦 Products'],
- CUSTOMER_BORROW:['🤝 Borrow Stock from Customer','📦 Borrowed Products'],
+ CUSTOMER_BORROW:['🤝 Stock Loan','📦 Stock Loan Products'],
  BACK_SALE:['↩ Back Sale','📦 Batch Return Products'],
  BATCH_STOCK:['🚚 Batch Stock to Salesman','📦 Batch Products'],
- CUSTOMER_BORROW_CLEAR:['↪ Clear Borrowed Stock','📦 Return Products'],
+ CUSTOMER_BORROW_CLEAR:['↪ Stock Loan Return','📦 Return Products'],
  STOCK_DAMAGE:['⚠️ Stock Damage','📦 Damage Products'],
  STAFF_ALLOWANCE:['👤 Staff Allowance','📦 Allowance Products'],
  DAMAGE_CLEAR:['🗑️ Damaged Stock Cleared','📦 Damaged Products'],
@@ -290,6 +290,7 @@ let clientProductRows=[];
 let clientProductClientId='';
 let clientProductLoading=false;
 let activeProduct=null;
+let activeQtyToken=null;
 let batchWorkInitialized=false;
 
 const style=document.createElement('style');
@@ -649,7 +650,10 @@ function mobilePool(){
   const t=movement();
   let rows=baseMobilePool();
   if(t==='STOCK_DAMAGE'&&damageMode()==='BATCH')rows=window.flowReported?window.BBReportedDamageReceiving.availableProducts():window.flowBatchPool();
-  if(t==='BATCH_STOCK'){
+  if(window.BBUnifiedStockPicker?.active()){
+    if(t==='DAMAGE_CLEAR')rows=Array.isArray(products)?products.slice():[];
+    rows=rows.filter(p=>window.BBUnifiedStockPicker.available(p.productCode)>0&&(t!=='DAMAGE_CLEAR'||window.flowSupplierAllows(p.productCode)));
+  }else if(t==='BATCH_STOCK'){
     rows=rows.filter(p=>physicalAvailable(p.productCode)>EPS);
   }else if(t==='STAFF_ALLOWANCE'){
     rows=rows.filter(p=>physicalAvailable(p.productCode)>EPS);
@@ -668,8 +672,9 @@ function mobilePool(){
 }
 function availabilityText(product){
   const t=movement();
+  if(window.BBUnifiedStockPicker?.active())return 'Available '+window.BBUnifiedStockPicker.available(product.productCode).toLocaleString('en-US',{maximumFractionDigits:6});
   if(t==='RECEIVE_FROM_CLIENT')return 'Client product';
-  if(t==='CUSTOMER_BORROW')return 'Borrow into Batch';
+  if(t==='CUSTOMER_BORROW')return 'Stock Loan into Batch';
   if(t==='CUSTOMER_BORROW_CLEAR'){
     try{return 'Batch '+fmtQty(currentAvailable(product.productCode))}catch(_){return 'Current Batch'}
   }
@@ -769,8 +774,12 @@ function syncProductLauncher(){
 async function openProductPicker(){
   await import('../big-brother-products-editor/company-product-order.js?v=20261221-order1').then(()=>window.BBProductOrder.ready()).catch(()=>null);
   const t=movement();
+  try{
+    await window.BBUnifiedStockPicker.prepare();
+    if(t!==movement())return;
+  }catch(error){setStatus(clean(error?.message)||'Stock source unavailable. Refresh and retry.','error');return}
   if(t==='DAMAGE_CLEAR'){
-    try{await bbLoadDamageSourceBalances();await window.flowLoadSupplier()}
+    try{if(!window.BBUnifiedStockPicker.active())await bbLoadDamageSourceBalances();await window.flowLoadSupplier()}
     catch(error){
       if(typeof setStatus==='function')setStatus('Unable to check exact damaged stock sources: '+clean(error?.message),'error');
       return;
@@ -838,7 +847,12 @@ function openQtyModal(product){
   const batch=movement()==='BATCH_STOCK';
   const warehouseDamage=movement()==='STOCK_DAMAGE'&&damageMode()==='WAREHOUSE';
   const damageClear=movement()==='DAMAGE_CLEAR';
-  const split=batch||movement()==='STAFF_ALLOWANCE'||warehouseDamage||damageClear;
+  const unified=window.BBUnifiedStockPicker?.active();
+  activeQtyToken=unified?window.BBUnifiedStockPicker.token():null;
+  const split=!unified&&(batch||movement()==='STAFF_ALLOWANCE'||warehouseDamage||damageClear);
+  const qtyField=$('bbMobileQtyInput');
+  qtyField.step=unified?'0.000001':'0.01';
+  if(unified)qtyField.max=String(window.BBUnifiedStockPicker.available(product.productCode));else qtyField.removeAttribute('max');
   $('bbMobileSingleQtyWrap').hidden=split;
   $('bbMobilePurchasedQtyWrap').hidden=!split;
 
@@ -863,10 +877,31 @@ function openQtyModal(product){
 function closeQtyModal(){
   const overlay=$('bbMobileQtyModal');
   if(overlay)overlay.hidden=true;
-  activeProduct=null;
+  activeProduct=null;activeQtyToken=null;
 }
 function confirmProductQty(){
   if(!activeProduct)return;
+  // V2 does not select a financial stock class. The canonical plan is scoped
+  // to the authorized warehouse/batch, and the server rechecks live balances.
+  if(activeQtyToken||window.BBUnifiedStockPicker?.active()){
+    try{
+      const picker=window.BBUnifiedStockPicker;
+      if(!picker.active()||!activeQtyToken)throw Error('Stock source changed. Reopen the product picker.');
+      const product=activeProduct;
+      if(movement()==='DAMAGE_CLEAR'&&!window.flowSupplierAllows(product.productCode))throw Error('Product is not available for the selected supplier.');
+      const selected=picker.read(product.productCode,$('bbMobileQtyInput').value,activeQtyToken);
+      if(!Array.isArray(items)||items.some(x=>clean(x.productCode)===clean(product.productCode)))
+        throw Error('This product is already in the selected stock movement.');
+      items.push({productCode:product.productCode,productName:product.productName||product.productCode,unit:product.unit,
+        qty:selected.qty,unitCost:0,availableBefore:selected.available});
+      if(typeof clearProductSearch==='function')clearProductSearch();
+      if(typeof renderItems==='function')renderItems();
+      if(typeof updatePreview==='function')updatePreview();
+      closeQtyModal();setStatus('Product added. Review expiry quantities before saving.','success');
+      setTimeout(syncAllV2,0);
+    }catch(error){setStatus(clean(error?.message)||'Could not add stock product.','error')}
+    return;
+  }
   const batch=movement()==='BATCH_STOCK';
   const allowance=movement()==='STAFF_ALLOWANCE';
   const warehouseDamage=movement()==='STOCK_DAMAGE'&&damageMode()==='WAREHOUSE';
@@ -1037,13 +1072,13 @@ try{
  if(!html.includes(marker))throw new Error('Stock mobile cutover marker was not found.');
  html=html.replace(marker,cutover).replace('<title>BIG BROTHER — Stock In-Out V3.0 Fast Reference Bootstrap</title>','<title>BIG BROTHER — Stock-Flow</title>').replaceAll('Stock Database','Supabase Stock Database').replaceAll('Purchase Database','Supabase Purchase Database');
  const bodyClose=html.toLowerCase().lastIndexOf('</body>');if(bodyClose<0)throw new Error('Stock source is missing </body>.');
- const scripts='\n<script src="batch-v2-stock-guard.js?v=20261223-flow1"><\/script>\n<script src="batch-incentive-mode-v1.js?v=20260918-1"><\/script>\n<script src="back-sale-live-remaining.js?v=20260912-live-remaining-1"><\/script>\n<script src="damaged-clearance-keyin.js?v=20261223-flow1"><\/script>\n<script src="damaged-exchange-receive-keyin.js?v=20260910-3"><\/script>\n<script src="customer-borrow-keyin-v1.js?v=20261001-borrowdate1"><\/script>\n<script src="batch-transaction-date-v1.js?v=20261002-1"><\/script>\n<script>'+MOBILE_PATCH+'<\/script>\n<script>'+MOBILE_UX_V2+'<\/script>\n';
- const prefillScripts='\n<script src="stock-allocation-prefill-v1.js?v=20261224-lots1"><\/script>\n<script src="batch-transfer-prefill-v1.js?v=20261224-lots1"><\/script>\n<script src="back-sale-prefill-v1.js?v=20261224-lots1"><\/script>\n';
+ const scripts='\n<script src="batch-v2-stock-guard.js?v=20261227-stockreadv2"><\/script>\n<script src="batch-incentive-mode-v1.js?v=20260918-1"><\/script>\n<script src="back-sale-live-remaining.js?v=20260912-live-remaining-1"><\/script>\n<script src="damaged-clearance-keyin.js?v=20261227-stockreadv2"><\/script>\n<script src="damaged-exchange-receive-keyin.js?v=20260910-3"><\/script>\n<script src="customer-borrow-keyin-v1.js?v=20261227-stockloan1"><\/script>\n<script src="batch-transaction-date-v1.js?v=20261002-1"><\/script>\n<script>'+MOBILE_PATCH+'<\/script>\n<script>'+MOBILE_UX_V2+'<\/script>\n';
+ const prefillScripts='\n<script src="unified-prefill.js?v=20261227-prefillv2"><\/script>\n<script src="stock-allocation-prefill-v1.js?v=20261227-prefillv2"><\/script>\n<script src="batch-transfer-prefill-v1.js?v=20261227-prefillv2"><\/script>\n<script src="back-sale-prefill-v1.js?v=20261227-prefillv2"><\/script>\n';
  const compactBatchCss='';
- const backSaleEditor='\n\n<script src="mobile-back-sale-edit-v1.js?v=20261224-lots1"><\/script>\n';
- const sourceSelectorScript='\n<script src="back-sale-source-selector-v1.js?v=20261101-single-source2"><\/script>\n';
- const carryForwardScript='\n<script src="batch-existing-rollover-keyin-v1.js?v=20261224-lots1"><\/script>\n';
- html=html.slice(0,bodyClose)+scripts+prefillScripts+compactBatchCss+backSaleEditor+sourceSelectorScript+carryForwardScript+'\n<script src="batch-selling-window-keyin-v1.js?v=20261112-issue1"><\/script>\n'+'<scr'+'ipt src="expiry-lots.js?v=1"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow.js?v=20261224-lots1" ></scr'+'ipt>'+html.slice(bodyClose);
+ const backSaleEditor='\n\n<script src="mobile-back-sale-edit-v1.js?v=20261227-quantityv2"><\/script>\n';
+ const sourceSelectorScript='\n<script src="back-sale-source-selector-v1.js?v=20261227-quantityv2"><\/script>\n';
+ const carryForwardScript='\n<script src="batch-existing-rollover-keyin-v1.js?v=20261227-stockreadv2"><\/script>\n';
+ html=html.slice(0,bodyClose)+scripts+prefillScripts+compactBatchCss+backSaleEditor+sourceSelectorScript+carryForwardScript+'\n<script src="batch-selling-window-keyin-v1.js?v=20261112-issue1"><\/script>\n'+'<scr'+'ipt src="expiry-lots.js?v=20261227-inventoryv2"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow-contract.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-quantity-picker.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-flow.js?v=20261227-stockreadv2" ></scr'+'ipt>'+html.slice(bodyClose);
  html=html.replace('<html lang="en">','<html lang="en" data-bb-stock-flow-boot="loading">');
  document.open();document.write(html);document.close();
 }catch(error){

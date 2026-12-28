@@ -33,6 +33,25 @@ button{cursor:pointer}
 .recent{border:1px solid var(--line);border-radius:10px;overflow:hidden}.recent-row{display:grid;grid-template-columns:105px 1fr 80px;gap:8px;align-items:center;padding:9px 10px;border-bottom:1px solid var(--line2)}.recent-row:last-child{border-bottom:0}.recent-row strong{display:block;color:var(--navy);font-size:10px}.recent-row span{display:block;margin-top:2px;color:#7a8c9f;font-size:8px}.recent-row .net{text-align:right;font-size:11px;font-weight:950}.net.pos{color:var(--green)}.net.neg{color:var(--red)}.side-note{padding:10px;border:1px solid #d8e4ef;border-radius:10px;background:#f8fbfe;color:#60758b;font-size:10px;line-height:1.5}.side-note strong{color:var(--navy)}
 .success{display:none;margin-top:12px;padding:12px;border:1px solid #ccebdc;border-radius:11px;background:var(--greenSoft)}.success.show{display:block}.success strong{color:#176d4b}.success span{display:block;margin-top:4px;color:#527564;font-size:10px}
 @media(max-width:1180px){.grid{grid-template-columns:repeat(2,1fr)}.product-preview{grid-template-columns:repeat(2,1fr)}.product-preview .product{grid-column:1/-1}.add-row{grid-template-columns:1fr 1fr 1fr}.add-row .search-picker{grid-column:1/-1}.add-row .btn{grid-column:3}.table-head,.line-row{grid-template-columns:minmax(210px,1.5fr) 82px 95px 82px 82px 95px 100px 62px}}
+
+#expiryAdjustDialog{width:min(480px,calc(100vw - 24px));max-height:90vh;overflow:auto;border:1px solid #cbd8e7;border-radius:14px;padding:20px;background:#fff;color:#173a5b}
+#expiryAdjustDialog::backdrop{background:#19354b88}#expiryAdjustDialog h2{font-size:19px;margin:0 0 12px}
+#expiryAdjustDialog label{display:grid;gap:4px;margin:10px 0;font-size:13px;font-weight:700}
+#expiryAdjustDialog input,#expiryAdjustDialog select,#expiryAdjustDialog textarea{min-height:40px;width:100%;box-sizing:border-box;border:1px solid #cbd8e7;border-radius:8px;padding:8px;font-size:14px}
+#expiryAdjustDialog .expiry-actions{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+#expiryAdjustDialog .expiry-actions button{min-height:40px}
+#expiryAdjustDialog #expiryAdjustStatus{font-size:13px;white-space:pre-wrap;color:#34526d}
+#expiryAdjustBtn[hidden],#countAdjustBtn[hidden],#countAdjustDialog [hidden]{display:none!important}
+#countAdjustDialog{width:min(480px,calc(100vw - 24px));max-height:90vh;overflow:auto;border:1px solid #cbd8e7;border-radius:14px;padding:20px;background:#fff;color:#173a5b}
+#countAdjustDialog::backdrop{background:#19354b88}#countAdjustDialog h2{font-size:19px;margin:0 0 12px}
+#countAdjustDialog label{display:grid;gap:4px;margin:10px 0;font-size:13px;font-weight:700}
+#countAdjustDialog input,#countAdjustDialog select,#countAdjustDialog textarea{min-height:40px;width:100%;box-sizing:border-box;border:1px solid #cbd8e7;border-radius:8px;padding:8px;font-size:14px}
+#countAdjustDialog .expiry-actions{display:flex;gap:8px;margin-top:14px;justify-content:flex-end;flex-wrap:wrap}
+#countAdjustDialog .expiry-actions button{min-height:40px}
+#countAdjustSummary{background:#edf5fb;padding:12px;border-radius:8px;line-height:1.6;font-size:13px;white-space:pre-wrap}
+#countAdjustStatus{font-size:13px;color:#34526d}
+@media(max-width:520px){#countAdjustDialog{padding:14px}#countAdjustBtn{font-size:11px;white-space:normal}}
+@media(max-width:520px){#expiryAdjustDialog{padding:14px}.top-actions{flex-wrap:wrap}#expiryAdjustBtn{font-size:11px;white-space:normal}}
 </style>
 <script src="supabase-stock-adapter.js?v=20260915-adjustment-1"></script>
 </head>
@@ -45,12 +64,42 @@ button{cursor:pointer}
     </div>
     <div class="top-actions">
       <div class="last-update">Snapshot<strong id="snapshotTime">Loading...</strong></div>
+      <button class="btn" id="expiryAdjustBtn" type="button" hidden>Expiry Adjustment</button>
+      <button class="btn" id="countAdjustBtn" type="button" hidden>Count Adjustment</button>
       <button class="btn" id="refreshBtn" type="button">↻ Refresh Stock</button>
     </div>
   </div>
 
   <div class="notice"><span>🛡️</span><div><strong>Swap only — no stock creation or deletion.</strong> Every transaction requires Purchased Stock OUT and Purchased Stock IN with the same total quantity. Zero-Cost stock is protected and cannot be created or consumed here.</div></div>
   <div id="status" class="status">Loading Stock Swap workspace...</div>
+  <dialog id="expiryAdjustDialog" aria-labelledby="expiryAdjustTitle">
+    <h2 id="expiryAdjustTitle">Expiry Adjustment</h2>
+    <div id="expiryAdjustLocation"></div>
+    <label>Product<select id="expiryAdjustProduct"></select></label>
+    <label>Recorded expiry<select id="expiryAdjustFrom"></select></label>
+    <label>Quantity to correct<input id="expiryAdjustQty" type="number" inputmode="decimal" step="0.0001" min="0"></label>
+    <label>Actual printed expiry<input id="expiryAdjustTo" type="date"></label>
+    <label>Correction reason<textarea id="expiryAdjustReason" maxlength="500" rows="2" required></textarea></label>
+    <p id="expiryAdjustStatus" role="status"></p>
+    <div class="expiry-actions"><button class="btn" id="expiryAdjustCancel" type="button">Cancel</button><button class="btn primary" id="expiryAdjustSave" type="button">Save Expiry Correction</button></div>
+  </dialog>
+
+  <dialog id="countAdjustDialog" aria-labelledby="countAdjustTitle">
+    <h2 id="countAdjustTitle">Inventory Count Adjustment</h2>
+    <div id="countAdjustLocation"></div>
+    <label>Product<select id="countAdjustProduct"></select></label>
+    <label>Expiry<select id="countAdjustExpiry"></select></label>
+    <label id="countAdjustNewLabel" hidden>Actual printed expiry<input id="countAdjustNew" type="date"></label>
+    <label>Actual counted quantity<input id="countAdjustQty" type="number" inputmode="decimal" step="0.0001" min="0"></label>
+    <div id="countAdjustCostFields" hidden>
+      <label>Approved USD unit cost<input id="countAdjustCost" type="number" inputmode="decimal" step="0.000001" min="0"></label>
+      <label>Cost evidence<input id="countAdjustEvidence" maxlength="500" placeholder="Purchase or approval reference"></label>
+    </div>
+    <div id="countAdjustSummary" aria-live="polite">Select a product and expiry.</div>
+    <label>Correction reason<textarea id="countAdjustReason" maxlength="500" rows="2"></textarea></label>
+    <p id="countAdjustStatus" role="status"></p>
+    <div class="expiry-actions"><button class="btn" id="countAdjustCancel" type="button">Cancel</button><button class="btn primary" id="countAdjustSave" type="button">Save Count Adjustment</button></div>
+  </dialog>
 
   <div class="layout">
     <main>
@@ -67,7 +116,7 @@ button{cursor:pointer}
       </div>
 
       <div class="card">
-        <div class="section-title"><span>2. Add Swap Products</span><small>Purchased Warehouse only · Zero-Cost protected</small></div>
+        <div class="section-title"><span>2. Add Swap Products</span><small id="stockBasis">Purchased Warehouse only · Zero-Cost protected</small></div>
         <div class="field search-picker">
           <label>Search Product</label>
           <input id="productSearch" autocomplete="off" placeholder="Search product name, code or barcode">
@@ -89,6 +138,7 @@ button{cursor:pointer}
           <div class="field"><label>Transferred Value</label><div class="after-box"><span>Cost carried</span><strong id="valueImpact">$0.00</strong></div></div>
           <button id="addBtn" class="btn primary" type="button">＋ Add Swap Line</button>
         </div>
+        <div id="swapExpiry" hidden style="margin-top:12px"><strong>Expiry quantities</strong><div id="swapExpiryRows"></div><button id="addExpiry" type="button" class="btn">Add expiry date</button><small id="swapExpiryHint"></small></div>
       </div>
 
       <div class="card">
@@ -107,7 +157,7 @@ button{cursor:pointer}
         <div id="valueBalance" class="side-note" style="margin-top:9px">Inventory value: Add Swap OUT products to calculate the weighted transfer cost.</div>
 
         <div class="success" id="successPanel"><strong id="successTitle">Stock Swap saved.</strong><span id="successText"></span></div>
-        <div class="save-actions"><button id="clearBtn" class="btn" type="button">Clear Preview</button><button id="saveBtn" class="btn primary" type="button" disabled>Save Stock Swap</button></div>
+        <div class="save-actions"><button id="clearBtn" class="btn" type="button">Clear Preview</button><button id="checkSwapPending" class="btn" type="button" hidden>Check previous swap</button><button id="saveBtn" class="btn primary" type="button" disabled>Save Stock Swap</button></div>
       </div>
     </main>
 
@@ -133,10 +183,49 @@ button{cursor:pointer}
 const $=id=>document.getElementById(id);
 const clean=v=>String(v==null?'':v).trim();
 const num=v=>Number(v||0);
-const qty=v=>num(v).toLocaleString('en-US',{maximumFractionDigits:2});
+const qty=v=>num(v).toLocaleString('en-US',{maximumFractionDigits:4});
 const money=v=>(num(v)<0?'−$':'$')+Math.abs(num(v)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-let snapshot=null,selected=null,direction='OUT',lines=[];
+let snapshot=null,selected=null,direction='OUT',lines=[],snapshotSeq=0,saving=false;
+const v2=()=>+snapshot?.inventoryCostVersion===2;
+const balance=p=>num(v2()?p?.warehouseQty:p?.warehousePurchased);
+const pendingKey='BB_UNIFIED_STOCK_SWAP_REQUEST';
+function readPending(){return JSON.parse(localStorage.getItem(pendingKey)||'null')}
+function pendingUi(){try{$('checkSwapPending').hidden=!v2()||!readPending()}catch(e){$('checkSwapPending').hidden=true}}
+$('checkSwapPending').onclick=async()=>{if(saving||!v2())return;try{const p=readPending();if(!p)return;const d=await window.BBStockAdapter.rpc('bb_stock_movement_by_request_id',{p_request_id:p.id});if(d?.found&&d.movementId){localStorage.removeItem(pendingKey);pendingUi();clearPreview();await loadSnapshot($('location').value);setStatus('Previous Stock Swap '+d.movementId+' confirmed.','ok')}else setStatus('No confirmed swap found. Retry with the original selections only.','warn')}catch(e){setStatus(e.message||String(e),'error')}};
+function dateValid(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v}
+function scaled(q){const n=Math.round(q*1e4);if(!Number.isFinite(q)||q<0||!Number.isSafeInteger(n)||Math.abs(q*1e4-n)>1e-5)throw Error('Enter a quantity with up to four decimal places.');return n}
+function expiryRow(date='',available=null){
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap';
+ const field=document.createElement('input');field.type=direction==='IN'?'date':'text';field.value=date;field.className='swap-exp-date';field.setAttribute('aria-label','Expiry date');field.readOnly=direction==='OUT';
+ const count=document.createElement('input');count.type='number';count.step='0.0001';count.min='0';count.value='';count.style.width='125px';count.className='swap-exp-qty';count.setAttribute('aria-label','Quantity for '+(date||'expiry date'));
+ row.append(field,count);
+ if(available!==null){count.max=String(available);const note=document.createElement('small');note.textContent='Available '+qty(available);row.append(note)}
+ if(direction==='IN'){const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.onclick=()=>row.remove();row.append(remove)}
+ $('swapExpiryRows').append(row)
+}
+function renderExpiry(){
+ $('swapExpiry').hidden=!v2()||!selected;$('swapExpiryRows').replaceChildren();
+ if(!v2()||!selected)return;
+ $('addExpiry').hidden=direction!=='IN';
+ $('swapExpiryHint').textContent=direction==='IN'?'Enter the verified physical expiry date and quantity for each incoming SKU lot.':'Enter the quantity to remove from each actual warehouse expiry lot.';
+ if(direction==='OUT')for(const lot of selected.expiryLots||[])expiryRow(lot.expiryDate,lot.qty);else expiryRow();
+}
+function readExpiry(q){
+ const parts=[],seen=new Set();let total=0;
+ for(const row of $('swapExpiryRows').children){
+  const date=row.querySelector('.swap-exp-date').value,field=row.querySelector('.swap-exp-qty'),n=scaled(Number(field.value));
+  if(!n)continue;
+  if((direction==='IN'||date!=='unknown')&&!dateValid(date))throw Error('Enter a valid expiry date.');
+  if(seen.has(date))throw Error('Combine duplicate expiry dates.');
+  if(direction==='OUT'&&n>scaled(Number(field.max)))throw Error('Expiry quantity exceeds actual warehouse balance.');
+  seen.add(date);parts.push({expiryDate:date,qty:n/1e4});total+=n;
+ }
+ if(total!==scaled(q)||total===0)throw Error('Expiry quantities must equal the swap quantity.');
+ return parts;
+}
+$('addExpiry').addEventListener('click',()=>expiryRow());
+
 const EPS=0.000001;
 
 function localDate(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
@@ -145,18 +234,120 @@ function requestId(){return 'STKADJ-'+Date.now()+'-'+Math.random().toString(36).
 function reasonName(code){return ({SKU_SWAP:'SKU / Product Correction',PHYSICAL_COUNT:'Physical Count Reclassification',DATA_CORRECTION:'Data Entry Correction',OTHER:'Other'})[code]||''}
 
 async function loadSnapshot(locationCode){
-  setStatus('Loading current Warehouse physical stock...');
+  const ticket=++snapshotSeq;setStatus('Loading current Warehouse physical stock...');snapshot=null;$('saveBtn').disabled=true;$('expiryAdjustBtn').hidden=true;$('countAdjustBtn').hidden=true;
   try{
     if(!window.BBStockAdapter)throw new Error('Stock Supabase adapter did not load.');
     const data=await window.BBStockAdapter.rpc('bb_stock_adjustment_snapshot',{p_location_code:clean(locationCode)||null});
-    snapshot=data;
+    if(ticket!==snapshotSeq)return;
+    snapshot=data;$('expiryAdjustBtn').hidden=!(v2()&&data.canAdjustExpiry===true);$('countAdjustBtn').hidden=$('expiryAdjustBtn').hidden;
+    if(v2()){document.querySelector('.subtitle').textContent='Reclassify unified warehouse stock between SKUs. Quantity and carrying value stay balanced.';document.querySelector('.notice div').textContent='Swap only: total OUT must equal total IN. Select actual expiry quantities; the ledger transfers carrying value atomically.';$('stockBasis').textContent='Unified warehouse inventory';$('selectedPurchased').previousElementSibling.textContent='Available';$('selectedZero').parentElement.hidden=true;$('afterQty').previousElementSibling.textContent='Warehouse';$('adjustQty').step='0.0001'}
     fillSelectors();
     renderRecent();
     $('snapshotTime').textContent=(data.generatedAt||'').replace(' ',' · ')||'Ready';
-    setStatus('Stock Swap ready · '+(data.locationName||data.locationCode||'Warehouse')+' · Purchased stock only.','ok');
+    setStatus('Stock Swap ready · '+(data.locationName||data.locationCode||'Warehouse')+(v2()?' · Unified inventory.':' · Purchased stock only.'),'ok');
     if(selected){selected=(data.products||[]).find(p=>p.productCode===selected.productCode)||null;renderSelected();}
-  }catch(error){console.error(error);setStatus(error.message||String(error),'error')}
+    renderLines();pendingUi();
+  }catch(error){if(ticket!==snapshotSeq)return;snapshot=null;$('saveBtn').disabled=true;console.error(error);setStatus(error.message||String(error),'error')}
 }
+
+let expiryRequest=null,expirySaving=false,expirySnapshot=null;
+const expiryDialog=$('expiryAdjustDialog'),expiryStatus=m=>$('expiryAdjustStatus').textContent=m;
+const expiryProduct=()=>expirySnapshot?.products.find(p=>p.productCode===$('expiryAdjustProduct').value);
+const expiryDate=val=>val==='unknown'?'Expiry unknown':val.split('-').reverse().map((v,i)=>i===1?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+v-1]:v).join('-');
+function expiryDates(){
+ const product=expiryProduct(), el=$('expiryAdjustFrom');el.replaceChildren(new Option('Select recorded expiry',''));
+ for(const l of product?.expiryLots||[])if(+l.qty>0)el.add(new Option(expiryDate(l.expiryDate)+' · '+qty(l.qty)+' available',l.expiryDate));
+ $('expiryAdjustQty').value='';$('expiryAdjustTo').value='';expiryStatus('');
+}
+$('expiryAdjustBtn').onclick=()=>{
+ if(!v2()||snapshot.canAdjustExpiry!==true)return;
+ expirySnapshot=snapshot;
+ $('expiryAdjustLocation').textContent=snapshot.locationName||snapshot.locationCode;
+ const list=$('expiryAdjustProduct');list.replaceChildren(new Option('Select product',''));
+ for(const p of snapshot.products||[])if(p.expiryLots?.some(l=>+l.qty>0))list.add(new Option(p.productName||p.productCode,p.productCode));
+ if(selected)list.value=selected.productCode;
+ expiryDates();$('expiryAdjustReason').value='';expiryDialog.showModal();
+};
+$('expiryAdjustProduct').onchange=expiryDates;
+$('expiryAdjustFrom').onchange=()=>{
+ const lot=expiryProduct()?.expiryLots?.find(l=>l.expiryDate===$('expiryAdjustFrom').value);
+ $('expiryAdjustQty').value=lot?.qty||'';$('expiryAdjustQty').max=lot?.qty||0;
+};
+$('expiryAdjustCancel').onclick=()=>{if(!expirySaving)expiryDialog.close()};
+expiryDialog.addEventListener('cancel',e=>{if(expirySaving)e.preventDefault()});
+$('expiryAdjustSave').onclick=async()=>{
+ if(expirySaving)return;
+ const product=expiryProduct(),from=$('expiryAdjustFrom').value,to=$('expiryAdjustTo').value,q=Number($('expiryAdjustQty').value),why=$('expiryAdjustReason').value.trim();
+ const lot=product?.expiryLots?.find(l=>l.expiryDate===from);
+ if(!snapshot||snapshot!==expirySnapshot||!v2()||!product||!lot||!to||from===to||!why||!(q>0)||q>Number(lot.qty)||Math.abs(q*1e4-Math.round(q*1e4))>1e-6){expiryStatus('Select a valid current expiry, actual printed date, quantity and reason.');return}
+ if(!window.confirm('Correct '+q+' '+(product.unit||'units')+' from '+expiryDate(from)+' to '+expiryDate(to)+'? Confirm the actual printed expiry. Stock quantity and value will not change.'))return;
+ const draft={adjustmentType:'EXPIRY',scope:'W:'+expirySnapshot.locationCode,productCode:product.productCode,fromExpiry:from,toExpiry:to,qty:q,reason:why};
+ const identity=JSON.stringify(draft);
+ if(expiryRequest?.identity!==identity)expiryRequest={identity,requestId:globalThis.crypto?.randomUUID?.()||requestId()};
+ expirySaving=true;$('expiryAdjustSave').disabled=true;$('expiryAdjustCancel').disabled=true;
+ try{
+  const r=await window.BBStockAdapter.rpc('bb_stock_save_adjustment',{p_payload:{...draft,requestId:expiryRequest.requestId}});
+  if(!r.success)throw Error(r.message||'Correction not confirmed.');
+  expiryRequest=null;expiryDialog.close();await loadSnapshot(expirySnapshot.locationCode);setStatus('Expiry date corrected · Audit #'+r.auditId+' · quantity and carrying value unchanged.','ok');
+ }catch(e){expiryStatus(e.message||String(e))}
+ finally{expirySaving=false;$('expiryAdjustSave').disabled=false;$('expiryAdjustCancel').disabled=false}
+};
+
+let countRequest=null,countSaving=false,countSnapshot=null;
+const countDialog=$('countAdjustDialog'),countStatus=m=>$('countAdjustStatus').textContent=m;
+const countProduct=()=>countSnapshot?.products.find(p=>p.productCode===$('countAdjustProduct').value);
+const countDate=()=>$('countAdjustExpiry').value==='new' ? $('countAdjustNew').value : $('countAdjustExpiry').value;
+const countExpected=()=>Number(countProduct()?.expiryLots?.find(l=>l.expiryDate===countDate())?.qty||0);
+function countPreview(){
+ const p=countProduct(),date=countDate(),recorded=countExpected(),raw=$('countAdjustQty').value,c=Number(raw),delta=c-recorded;
+ const needsCost=!!p&&delta>0&&p.averageCost==null;
+ $('countAdjustCostFields').hidden=!needsCost;
+ $('countAdjustNewLabel').hidden=$('countAdjustExpiry').value!=='new';
+ if(!p||!date){$('countAdjustSummary').textContent='Select a product and expiry.';return}
+ const rate=needsCost?Number($('countAdjustCost').value):Number(p.averageCost||0);
+ $('countAdjustSummary').textContent='Recorded quantity: '+qty(recorded)+' '+(p.unit||'')+(raw!==''&&Number.isFinite(c)?'\nDifference: '+(delta>0?'+':'')+qty(delta)+'\nEstimated inventory value change: $'+(delta*rate).toFixed(2):'');
+}
+function countDates(){
+ const el=$('countAdjustExpiry');el.replaceChildren(new Option('Select recorded expiry',''));
+ for(const l of countProduct()?.expiryLots||[])if(+l.qty>0)el.add(new Option(expiryDate(l.expiryDate)+' · '+qty(l.qty),l.expiryDate));
+ el.add(new Option('New printed expiry','new'));$('countAdjustNew').value='';$('countAdjustQty').value='';countPreview();countStatus('');
+}
+$('countAdjustBtn').onclick=()=>{
+ if(!v2()||snapshot.canAdjustExpiry!==true)return;
+ countSnapshot=snapshot;
+ $('countAdjustLocation').textContent=snapshot.locationName||snapshot.locationCode;
+ const list=$('countAdjustProduct');list.replaceChildren(new Option('Select product',''));
+ for(const p of snapshot.products||[])list.add(new Option(p.productName||p.productCode,p.productCode));
+ if(selected)list.value=selected.productCode;
+ $('countAdjustReason').value='';$('countAdjustCost').value='';$('countAdjustEvidence').value='';countDates();countDialog.showModal();
+};
+$('countAdjustProduct').onchange=countDates;
+$('countAdjustExpiry').onchange=()=>{$('countAdjustQty').value=countDate()?String(countExpected()):'';countPreview()};
+$('countAdjustNew').onchange=()=>{$('countAdjustQty').value=countDate()?String(countExpected()):'';countPreview()};
+$('countAdjustQty').oninput=countPreview;$('countAdjustCost').oninput=countPreview;
+$('countAdjustCancel').onclick=()=>{if(!countSaving)countDialog.close()};
+countDialog.addEventListener('cancel',e=>{if(countSaving)e.preventDefault()});
+$('countAdjustSave').onclick=async()=>{
+ if(countSaving)return;
+ const p=countProduct(),date=countDate(),expected=countExpected(),raw=$('countAdjustQty').value,c=Number(raw),reason=$('countAdjustReason').value.trim();
+ if(!snapshot||snapshot!==countSnapshot||!p||!date||raw===''||!Number.isFinite(c)||c<0||c===expected||Math.abs(c*1e4-Math.round(c*1e4))>1e-6||!reason||(c>expected&&date==='unknown')){countStatus('Choose the actual expiry, counted quantity and reason. Excess stock requires a printed date.');return}
+ const draft={adjustmentType:'COUNT',scope:'W:'+snapshot.locationCode,productCode:p.productCode,expiryDate:date,expectedQty:expected,countedQty:c,reason};
+ if(c>expected&&p.averageCost==null){
+  const cost=$('countAdjustCost').value,evidence=$('countAdjustEvidence').value.trim();
+  if(cost===''||!Number.isFinite(Number(cost))||Number(cost)<0||!evidence){countStatus('Enter the approved cost and its evidence reference.');return}
+  draft.approvedUnitCost=Number(cost);draft.costEvidence=evidence;
+ }
+ if(!window.confirm('Confirm physical count '+c+' for '+(p.productName||p.productCode)+'? Difference '+(c-expected)+'. The accounting adjustment is noncash.'))return;
+ const identity=JSON.stringify(draft);
+ if(countRequest?.identity!==identity)countRequest={identity,requestId:globalThis.crypto?.randomUUID?.()||requestId()};
+ countSaving=true;$('countAdjustSave').disabled=true;$('countAdjustCancel').disabled=true;countStatus('Saving count and accounting adjustment...');
+ try{
+  const r=await window.BBStockAdapter.rpc('bb_stock_save_adjustment',{p_payload:{...draft,requestId:countRequest.requestId}});
+  if(!r.success)throw Error(r.message||'Count not confirmed.');
+  countRequest=null;countDialog.close();await loadSnapshot(countSnapshot.locationCode);setStatus('Count saved · Audit #'+r.auditId+' · Inventory value '+(Number(r.valueDeltaUSD)>=0?'+':'')+'$'+Number(r.valueDeltaUSD).toFixed(2),'ok');
+ }catch(e){countStatus(e.message||String(e))}
+ finally{countSaving=false;$('countAdjustSave').disabled=false;$('countAdjustCancel').disabled=false}
+};
 
 function fillSelectors(){
   const loc=$('location'),keepLoc=loc.value||snapshot.locationCode||'';
@@ -164,7 +355,8 @@ function fillSelectors(){
   if((snapshot.locations||[]).some(x=>x.locationCode===keepLoc))loc.value=keepLoc;else if(snapshot.locationCode)loc.value=snapshot.locationCode;
   const ctl=$('controller'),keepCtl=ctl.value;
   ctl.innerHTML='<option value="">Select Inventory Controller</option>'+((snapshot.staff||[]).map(x=>'<option value="'+esc(x.staffId)+'">'+esc(x.staffName)+' — '+esc(x.staffId)+'</option>').join(''));
-  if((snapshot.staff||[]).some(x=>x.staffId===keepCtl))ctl.value=keepCtl;
+  if(v2()){if((snapshot.staff||[]).length!==1)throw Error('Signed-in inventory controller unavailable.');ctl.value=snapshot.staff[0].staffId;ctl.disabled=true}
+  else if((snapshot.staff||[]).some(x=>x.staffId===keepCtl))ctl.value=keepCtl;
 }
 
 function searchProducts(){
@@ -173,19 +365,19 @@ function searchProducts(){
   const box=$('searchResults');
   if(!q){box.classList.remove('open');box.innerHTML='';return}
   const rows=(snapshot.products||[]).filter(p=>[p.productName,p.productCode,p.barcode,p.category].join(' ').toLowerCase().includes(q)).slice(0,30);
-  box.innerHTML=rows.length?rows.map(p=>'<div class="result" data-code="'+esc(p.productCode)+'"><strong>'+esc(p.productName||p.productCode)+'</strong><span>'+esc(p.productCode)+(p.unit?' · '+esc(p.unit):'')+' · Purchased '+qty(p.warehousePurchased)+' · Zero-Cost '+qty(p.warehouseZeroCost)+' protected</span></div>').join(''):'<div class="empty">No product found.</div>';
+  box.innerHTML=rows.length?rows.map(p=>'<div class="result" data-code="'+esc(p.productCode)+'"><strong>'+esc(p.productName||p.productCode)+'</strong><span>'+esc(p.productCode)+(p.unit?' · '+esc(p.unit):'')+(v2()?' · Available '+qty(balance(p)):' · Purchased '+qty(p.warehousePurchased)+' · Zero-Cost '+qty(p.warehouseZeroCost)+' protected')+'</span></div>').join(''):'<div class="empty">No product found.</div>';
   box.classList.add('open');
   box.querySelectorAll('.result').forEach(el=>el.addEventListener('click',()=>selectProduct(el.dataset.code)));
 }
-function selectProduct(code){selected=(snapshot.products||[]).find(p=>p.productCode===code)||null;$('productSearch').value=selected?selected.productName:'';$('searchResults').classList.remove('open');renderSelected();$('adjustQty').focus()}
+function selectProduct(code){if(saving||!snapshot)return;selected=(snapshot.products||[]).find(p=>p.productCode===code)||null;$('productSearch').value=selected?selected.productName:'';$('searchResults').classList.remove('open');renderSelected();$('adjustQty').focus()}
 function renderSelected(){
   $('selectedName').textContent=selected?(selected.productName||selected.productCode):'No product selected';
   $('selectedMeta').textContent=selected?[selected.productCode,selected.unit,selected.category].filter(Boolean).join(' · '):'Search and select a product above.';
-  $('selectedPurchased').textContent=qty(selected?.warehousePurchased);
+  $('selectedPurchased').textContent=qty(balance(selected));
   $('selectedZero').textContent=qty(selected?.warehouseZeroCost);
-  $('selectedPhysical').textContent=qty(selected?.warehousePurchased);
-  $('selectedCost').textContent=money(selected?.averageCost);
-  updateCalc();
+  $('selectedPhysical').textContent=qty(balance(selected));
+  $('selectedCost').textContent=selected?.averageCost==null&&v2()?'—':money(selected?.averageCost);
+  renderExpiry();updateCalc();
 }
 function swapTotals(){
   const outs=lines.filter(x=>x.direction==='OUT'),ins=lines.filter(x=>x.direction==='IN');
@@ -195,9 +387,9 @@ function swapTotals(){
   const transferCost=outQty>EPS?outValue/outQty:0;
   return {outQty,inQty,outValue,bookedOutValue,transferCost,balanced:outQty>EPS&&inQty>EPS&&Math.abs(outQty-inQty)<=EPS};
 }
-function setDirection(next){direction=next;$('increaseBtn').classList.toggle('active',direction==='IN');$('decreaseBtn').classList.toggle('active',direction==='OUT');updateCalc()}
+function setDirection(next){if(saving)return;direction=next;$('increaseBtn').classList.toggle('active',direction==='IN');$('decreaseBtn').classList.toggle('active',direction==='OUT');renderExpiry();updateCalc()}
 function updateCalc(){
-  const before=num(selected?.warehousePurchased),q=Math.max(0,num($('adjustQty').value));
+  const before=balance(selected),q=Math.max(0,num($('adjustQty').value));
   const after=direction==='IN'?before+q:before-q;
   const totals=swapTotals(),cost=direction==='OUT'?num(selected?.averageCost):num(totals.transferCost);
   const impact=(direction==='IN'?1:-1)*q*cost;
@@ -207,21 +399,23 @@ function updateCalc(){
   $('valueImpact').style.color=impact<0?'var(--red)':impact>0?'var(--green)':'var(--navy)';
 }
 function addLine(){
-  if(!selected){setStatus('Select a Product first.','warn');return}
+  if(saving)return;
+  if(!snapshot||!selected){setStatus('Select a Product first.','warn');return}
   if(lines.some(x=>x.productCode===selected.productCode)){setStatus(selected.productName+' is already in this Swap. Remove it first if you want to change it.','warn');return}
   const q=num($('adjustQty').value);if(!(q>0)){setStatus('Swap Qty must be greater than 0.','warn');return}
-  const before=num(selected.warehousePurchased),cost=num(selected.averageCost);
+  const before=balance(selected),cost=num(selected.averageCost);let expiryParts;
+  if(v2())try{expiryParts=readExpiry(q)}catch(e){setStatus(e.message,'error');return}
   if(direction==='OUT'){
-    if(q>before+EPS){setStatus('Swap OUT blocked: '+selected.productName+' has only '+qty(before)+' Purchased Warehouse stock. Zero-Cost stock is protected.','error');return}
-    if(!(cost>0)){setStatus('Swap OUT blocked: '+selected.productName+' has no valid Purchased inventory cost.','error');return}
+    if(q>before+EPS){setStatus('Swap OUT blocked: '+selected.productName+' has only '+qty(before)+(v2()?' warehouse stock.':' Purchased Warehouse stock. Zero-Cost stock is protected.'),'error');return}
+    if(v2()?(selected.averageCost==null||cost<0):!(cost>0)){setStatus('Swap OUT blocked: '+selected.productName+' has no valid inventory cost.','error');return}
   }
   const after=direction==='IN'?before+q:before-q;
-  lines.push({productCode:selected.productCode,productName:selected.productName,unit:selected.unit,beforeQty:before,direction,qty:q,afterQty:after,averageCost:cost});
+  lines.push({productCode:selected.productCode,productName:selected.productName,unit:selected.unit,beforeQty:before,direction,qty:q,afterQty:after,averageCost:cost,...(v2()?{expiryParts}:{})});
   selected=null;$('productSearch').value='';$('adjustQty').value='';renderSelected();renderLines();
   const totals=swapTotals();
   setStatus(totals.balanced?'Stock Swap is balanced and ready to save.':'Swap line added · Total OUT must equal Total IN before Save.',totals.balanced?'ok':'warn')
 }
-function removeLine(code){lines=lines.filter(x=>x.productCode!==code);renderLines();updateCalc()}
+function removeLine(code){if(saving)return;lines=lines.filter(x=>x.productCode!==code);renderLines();updateCalc()}
 window.bbRemoveAdjustmentLine=removeLine;
 function renderLines(){
   const box=$('lines'),totals=swapTotals();
@@ -237,7 +431,7 @@ function renderLines(){
         : Math.round((num(x.qty)*totals.outValue/totals.inQty+Number.EPSILON)*100)/100;
       bookedIn+=value;
     }
-    return '<div class="line-row"><div class="line-product"><strong>'+esc(x.productName||x.productCode)+'</strong><span>'+esc(x.productCode)+(x.unit?' · '+esc(x.unit):'')+'</span></div><div class="num">'+qty(x.beforeQty)+'</div><div style="text-align:right"><span class="pill '+(x.direction==='IN'?'increase':'decrease')+'">'+(x.direction==='IN'?'+ Swap IN':'− Swap OUT')+'</span></div><div class="num '+(x.direction==='IN'?'good':'bad')+'">'+(x.direction==='IN'?'+':'−')+qty(x.qty)+'</div><div class="num">'+qty(x.afterQty)+'</div><div class="num">'+(lineCost>0?money(lineCost):'Pending OUT')+'</div><div class="num '+(value>0?'good':value<0?'bad':'')+'">'+(lineCost>0?money(value):'—')+'</div><div style="text-align:right"><button class="remove" type="button" onclick="bbRemoveAdjustmentLine(\''+esc(x.productCode)+'\')">Remove</button></div></div>';
+    return '<div class="line-row"><div class="line-product"><strong>'+esc(x.productName||x.productCode)+'</strong><span>'+esc(x.productCode)+(x.unit?' · '+esc(x.unit):'')+(x.expiryParts?' · '+x.expiryParts.map(p=>esc(p.expiryDate)+': '+qty(p.qty)).join(' / '):'')+'</span></div><div class="num">'+qty(x.beforeQty)+'</div><div style="text-align:right"><span class="pill '+(x.direction==='IN'?'increase':'decrease')+'">'+(x.direction==='IN'?'+ Swap IN':'− Swap OUT')+'</span></div><div class="num '+(x.direction==='IN'?'good':'bad')+'">'+(x.direction==='IN'?'+':'−')+qty(x.qty)+'</div><div class="num">'+qty(x.afterQty)+'</div><div class="num">'+(lineCost>0?money(lineCost):'Pending OUT')+'</div><div class="num '+(value>0?'good':value<0?'bad':'')+'">'+(lineCost>0?money(value):'—')+'</div><div style="text-align:right"><button class="remove" type="button" onclick="bbRemoveAdjustmentLine(\''+esc(x.productCode)+'\')">Remove</button></div></div>';
   }).join(''):'<div class="empty">Add at least one Swap OUT product and one Swap IN product.</div>';
   $('sumProducts').textContent=String(lines.length);
   $('sumIncrease').textContent=qty(totals.inQty);
@@ -260,15 +454,16 @@ function renderLines(){
     $('sumNet').textContent='Need OUT '+qty(totals.inQty-totals.outQty);
     $('sumNet').style.color='var(--red)';
   }
-  $('saveBtn').disabled=!totals.balanced;
+  $('saveBtn').disabled=!snapshot||!totals.balanced||saving;
 }
 function renderRecent(){
   const box=$('recent'),rows=snapshot?.recent||[];
   box.innerHTML=rows.length?rows.map(r=>{const n=num(r.netQty);return '<div class="recent-row"><div><strong>'+esc(r.movementId||'-')+'</strong><span>'+esc(r.activityDate||'')+'</span></div><div><strong>'+esc(r.reason||'Adjustment')+'</strong><span>'+esc(r.controllerName||'')+(r.productCount?' · '+r.productCount+' product'+(Number(r.productCount)===1?'':'s'):'')+'</span></div><div class="net '+(n>0?'pos':n<0?'neg':'')+'">'+(n>0?'+':'')+qty(n)+'</div></div>'}).join(''):'<div class="empty">No Stock Swaps saved yet.</div>';
 }
-function clearPreview(){lines=[];selected=null;direction='OUT';$('increaseBtn').classList.remove('active');$('decreaseBtn').classList.add('active');$('productSearch').value='';$('adjustQty').value='';renderSelected();renderLines();$('successPanel').classList.remove('show');setStatus('Stock Swap Preview cleared.','ok')}
+function clearPreview(){if(saving)return;lines=[];selected=null;direction='OUT';$('increaseBtn').classList.remove('active');$('decreaseBtn').classList.add('active');$('productSearch').value='';$('adjustQty').value='';renderSelected();renderLines();$('successPanel').classList.remove('show');setStatus('Stock Swap Preview cleared.','ok')}
 
 async function save(){
+  if(saving||!snapshot)return;
   const totals=swapTotals();
   if(!totals.balanced){setStatus('Stock Swap is not balanced. Total OUT must equal Total IN.','error');return}
   const controllerId=clean($('controller').value),locationCode=clean($('location').value),reasonCode=clean($('reason').value),note=clean($('note').value);
@@ -276,18 +471,28 @@ async function save(){
   if(!locationCode){setStatus('Warehouse Location is required.','warn');$('location').focus();return}
   if(!reasonCode){setStatus('Swap Reason is required.','warn');$('reason').focus();return}
   if(reasonCode==='OTHER'&&!note){setStatus('Note is required when Adjustment Reason is Other.','warn');$('note').focus();return}
+  if(snapshot.locationCode!==locationCode){setStatus('Warehouse snapshot changed. Refresh before saving.','error');return}
   const controller=(snapshot.staff||[]).find(x=>x.staffId===controllerId);
-  const message='Save this Stock Swap?\n\nSwap OUT: '+qty(totals.outQty)+'\nSwap IN: '+qty(totals.inQty)+'\nWeighted IN Cost: '+money(totals.transferCost)+' per unit\nTransfer Value: '+money(totals.bookedOutValue)+'\n\nNet Warehouse Qty change: 0\nInventory Value change: $0.00\nZero-Cost stock: untouched';
+  const message='Save this Stock Swap?\n\nSwap OUT: '+qty(totals.outQty)+'\nSwap IN: '+qty(totals.inQty)+'\nWeighted IN Cost: '+money(totals.transferCost)+' per unit\nTransfer Value: '+money(totals.bookedOutValue)+'\n\nNet Warehouse Qty change: 0\nInventory Value change: $0.00'+(v2()?'\nDisplayed cost is indicative; actual ledger value is booked atomically.':'\nZero-Cost stock: untouched');
   if(!window.confirm(message))return;
-  $('saveBtn').disabled=true;$('refreshBtn').disabled=true;setStatus('Saving balanced Stock Swap to Supabase...');
+  saving=true;$('saveBtn').disabled=true;$('refreshBtn').disabled=true;$('location').disabled=true;setStatus('Saving balanced Stock Swap to Supabase...');
   try{
-    const payload={requestId:requestId(),activityDate:$('activityDate').value||localDate(),inventoryControllerStaffId:controllerId,inventoryControllerName:controller?.staffName||'',locationCode,referenceNo:clean($('reference').value),reasonCode,reasonName:reasonName(reasonCode),note,items:lines.map(x=>({productCode:x.productCode,direction:x.direction,qty:x.qty}))};
+    const payload={requestId:requestId(),activityDate:$('activityDate').value||localDate(),inventoryControllerStaffId:controllerId,inventoryControllerName:controller?.staffName||'',locationCode,referenceNo:clean($('reference').value),reasonCode,reasonName:reasonName(reasonCode),note,items:lines.map(x=>({productCode:x.productCode,direction:x.direction,qty:x.qty,...(v2()?{expiryParts:x.expiryParts}:{})})),...(v2()?{inventoryCostVersion:2}:{})};
+    if(v2()){
+      const {requestId:ignored,...body}=payload,signature=JSON.stringify(body);
+      let pending=readPending();
+      if(pending&&pending.signature!==signature)throw Error('Previous swap is unresolved. Restore the same selections and retry; do not submit a second swap.');
+      if(!pending){pending={id:payload.requestId,signature};localStorage.setItem(pendingKey,JSON.stringify(pending))}
+      payload.requestId=pending.id;
+    }
     const result=await window.BBStockAdapter.rpc('bb_stock_save_adjustment',{p_payload:payload});
+    if(!result?.success)throw Error(result?.message||'Stock swap not confirmed. Retry with the same selections.');
+    if(v2())localStorage.removeItem(pendingKey);
     $('successTitle').textContent='✅ Stock Swap '+(result.movementId||'')+' saved.';$('successText').textContent=(result.message||'Balanced Stock Swap saved successfully.')+' Revision '+(result.revision||'')+'.';$('successPanel').classList.add('show');
     lines=[];selected=null;$('productSearch').value='';$('adjustQty').value='';renderSelected();renderLines();
     await loadSnapshot(locationCode);setStatus('Stock Swap saved · OUT = IN · inventory value protected.','ok');
   }catch(error){console.error(error);setStatus(error.message||String(error),'error')}
-  finally{$('saveBtn').disabled=!swapTotals().balanced;$('refreshBtn').disabled=false}
+  finally{saving=false;$('saveBtn').disabled=!snapshot||!swapTotals().balanced;$('refreshBtn').disabled=false;$('location').disabled=false;pendingUi()}
 }
 
 $('activityDate').value=localDate();

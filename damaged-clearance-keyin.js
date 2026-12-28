@@ -2386,11 +2386,11 @@
 
 
         const available =
-          num(
+          (window.BBUnifiedStockPicker?.active()?window.BBUnifiedStockPicker.available(item.productCode):num(
             stockFor(
               item.productCode
             ).damaged
-          );
+          ));
 
 
         if (

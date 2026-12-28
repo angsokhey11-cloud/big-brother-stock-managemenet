@@ -49,13 +49,14 @@ function create(rpc){
  return cache.get(src)
  }
  function mount(host,config){
- const {src,code,mode,qty,day=()=>today(),compact=false,seed,seedQty,onChange=()=>{}}=config;
+ const {src,code,mode,qty,day=()=>today(),compact=false,seed,seedQty,allowExpired=false,requireV2=false,onChange=()=>{}}=config;
+ const eligibleDay=()=>allowExpired?'0001-01-01':day();
  let lots=[],parts=seed?.map(p=>({...p}))||[],manual=!!parts.length,loaded=false,lastQty=seedQty??+qty(),failure='';
  const shell=tag('details',null,'lot-box'),label=tag('summary','Loading dates…'),body=tag('div',null,'lot-body');
  shell.append(label,body);host.append(shell);
  const action=(name,fn)=>{let b=tag('button',name);b.type='button';b.onclick=fn;return b};
  function status(){
- const err=validate(lots,parts,+qty(),mode,day());
+ const err=validate(lots,parts,+qty(),mode,eligibleDay());
  const unk=parts.some(p=>p.expiryDate==='unknown');
  const summary=parts.length===1?format(parts[0].expiryDate):parts.length+' dates';
  label.textContent=failure||(!loaded?'Loading dates…':!+qty()?'Enter quantity':compact?(err?'Review':unk?'Unknown':summary):(manual?'Manual':mode)+' · '+summary+' · '+sum(parts)+'/'+qty()+(err?' · '+err:unk?' · Check dates':''));
@@ -65,11 +66,11 @@ function create(rpc){
  function draw(){
  body.replaceChildren();
  const h=tag('div',null,'lot-grid');for(const x of ['Expiry','Available','Allocated'])h.append(tag('b',x));body.append(h);
- for(const lot of [...order(lots,mode,day()),...lots.filter(l=>l.expiryDate!=='unknown'&&l.expiryDate<day())]){
+ for(const lot of [...order(lots,mode,eligibleDay()),...lots.filter(l=>!allowExpired&&l.expiryDate!=='unknown'&&l.expiryDate<day())]){
  const d=lot.expiryDate,row=tag('div',null,'lot-grid'),f=tag('input');
  const expired=d!=='unknown'&&d<day();
  row.append(tag('span',format(d)+(expired?' · expired':'')),tag('span',lot.qty),f);
- f.type='number';f.min='0';f.max=lot.qty;f.step='any';f.inputMode='decimal';f.placeholder='0';f.disabled=expired;
+ f.type='number';f.min='0';f.max=lot.qty;f.step='any';f.inputMode='decimal';f.placeholder='0';f.disabled=expired&&!allowExpired;
  f.setAttribute('aria-label',code+' allocation '+format(d));f.value=parts.find(p=>p.expiryDate===d&&!p.manual)?.qty||'';
  f.oninput=()=>{manual=true;parts=parts.filter(p=>p.manual||p.expiryDate!==d);if(f.value!==''&&+f.value!==0)parts.push({expiryDate:d,qty:+f.value});status()};
  body.append(row)
@@ -83,23 +84,25 @@ function create(rpc){
   }
   body.append(action('+ Actual date',()=>{manual=true;const unknown=parts.find(p=>p.expiryDate==='unknown');parts=parts.filter(p=>p!==unknown);parts.push({expiryDate:'',manual:true,qty:unknown?.qty||Math.max(0,qty()-sum(parts))});draw()}))
  }
- body.append(action('Reset '+mode,()=>{manual=false;parts=allocate(lots,qty(),mode,day());draw()}));status()
+ body.append(action('Reset '+mode,()=>{manual=false;parts=allocate(lots,qty(),mode,eligibleDay());draw()}));status()
  }
  function update(){
  if(!loaded)return;
  const next=+qty();
- if(next!==lastQty||!manual){parts=allocate(lots,next,mode,day(),manual?parts:[]);lastQty=next}
+ if(next!==lastQty||!manual){parts=allocate(lots,next,mode,eligibleDay(),manual?parts:[]);lastQty=next}
  draw()
  }
  async function refresh(){
- try{const data=await load(src);lots=data[code]?.lots||[];loaded=true;failure='';update()}
+ try{const data=await load(src),plan=data[code];
+ if(requireV2&&(!plan||Number(plan.inventoryCostVersion)!==2||!Array.isArray(plan.lots)))throw Error('Unified source unavailable');
+ lots=plan?.lots||[];loaded=true;failure='';update()}
  catch(e){failure='Dates unavailable';label.textContent=failure;body.replaceChildren(action('Retry',refresh));label.dataset.tone='bad';onChange([],failure,manual)}
  }
  refresh();
  return {shell,body,label,update,read(q=qty()){
  if(!loaded||failure)throw Error(code+' · Review source dates first.');
  if(lastQty!==+q)update();
- const err=validate(lots,parts,q,mode,day());if(err)throw Error(code+' · '+err);
+ const err=validate(lots,parts,q,mode,eligibleDay());if(err)throw Error(code+' · '+err);
  return parts.map(x=>({...x}))
  }}
  }

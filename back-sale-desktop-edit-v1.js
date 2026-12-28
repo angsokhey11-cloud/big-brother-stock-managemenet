@@ -11,7 +11,7 @@ const body=document.getElementById('itemRows');
 if(!body)return;
 function active(){try{return movementType==='BACK_SALE'&&Array.isArray(items)}catch(_){return false}}
 function enhance(){
- if(!active())return;
+ if(!active()||window.BBUnifiedStockPicker?.active())return;
  [...body.querySelectorAll('tr')].forEach((tr,index)=>{
    const item=items[index],cells=tr.querySelectorAll('td');
    if(!item||cells.length<7)return;

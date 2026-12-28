@@ -189,6 +189,7 @@ let clientProductRows=[];
 let clientProductClientId='';
 let clientProductLoading=false;
 let activeProduct=null;
+let activeQtyToken=null;
 let batchWorkInitialized=false;
 
 const style=document.createElement('style');
@@ -552,7 +553,10 @@ function mobilePool(){
   const receiving=t==='STOCK_DAMAGE'&&damageMode()==='BATCH';
   let rows=receiving?(window.BBReportedDamageReceiving?.availableProducts?.()||[]):baseMobilePool();
   if(t==='STOCK_DAMAGE'&&damageMode()==='BATCH')rows=window.flowReported?window.BBReportedDamageReceiving.availableProducts():window.flowBatchPool();
-  if(t==='BATCH_STOCK'){
+  if(window.BBUnifiedStockPicker?.active()){
+    if(t==='DAMAGE_CLEAR')rows=Array.isArray(products)?products.slice():[];
+    rows=rows.filter(p=>window.BBUnifiedStockPicker.available(p.productCode)>0&&(t!=='DAMAGE_CLEAR'||window.flowSupplierAllows(p.productCode)));
+  }else if(t==='BATCH_STOCK'){
     rows=rows.filter(p=>physicalAvailable(p.productCode)>EPS);
   }else if(t==='STAFF_ALLOWANCE'){
     rows=rows.filter(p=>physicalAvailable(p.productCode)>EPS);
@@ -571,6 +575,7 @@ function mobilePool(){
 }
 function availabilityText(product){
   const t=movement();
+  if(window.BBUnifiedStockPicker?.active())return 'Available '+window.BBUnifiedStockPicker.available(product.productCode).toLocaleString('en-US',{maximumFractionDigits:6});
   if(t==='RECEIVE_FROM_CLIENT')return 'Client product';
   if(t==='CUSTOMER_BORROW')return 'Borrow into Batch';
   if(t==='CUSTOMER_BORROW_CLEAR'){
@@ -678,8 +683,12 @@ function syncProductLauncher(){
 async function openProductPicker(){
   await import('../big-brother-products-editor/company-product-order.js?v=20261221-order1').then(()=>window.BBProductOrder.ready()).catch(()=>null);
   const t=movement();
+  try{
+    await window.BBUnifiedStockPicker.prepare();
+    if(t!==movement())return;
+  }catch(error){setStatus(clean(error?.message)||'Stock source unavailable. Refresh and retry.','error');return}
   if(t==='DAMAGE_CLEAR'){
-    try{await bbLoadDamageSourceBalances();await window.flowLoadSupplier()}
+    try{if(!window.BBUnifiedStockPicker.active())await bbLoadDamageSourceBalances();await window.flowLoadSupplier()}
     catch(error){
       if(typeof setStatus==='function')setStatus('Unable to check exact damaged stock sources: '+clean(error?.message),'error');
       return;
@@ -751,7 +760,12 @@ function openQtyModal(product){
   const batch=movement()==='BATCH_STOCK';
   const warehouseDamage=movement()==='STOCK_DAMAGE'&&damageMode()==='WAREHOUSE';
   const damageClear=movement()==='DAMAGE_CLEAR';
-  const split=batch||movement()==='STAFF_ALLOWANCE'||warehouseDamage||damageClear;
+  const unified=window.BBUnifiedStockPicker?.active();
+  activeQtyToken=unified?window.BBUnifiedStockPicker.token():null;
+  const split=!unified&&(batch||movement()==='STAFF_ALLOWANCE'||warehouseDamage||damageClear);
+  const qtyField=$('bbMobileQtyInput');
+  qtyField.step=unified?'0.000001':'0.01';
+  if(unified)qtyField.max=String(window.BBUnifiedStockPicker.available(product.productCode));else qtyField.removeAttribute('max');
   $('bbMobileSingleQtyWrap').hidden=split;
   $('bbMobilePurchasedQtyWrap').hidden=!split;
 
@@ -776,10 +790,31 @@ function openQtyModal(product){
 function closeQtyModal(){
   const overlay=$('bbMobileQtyModal');
   if(overlay)overlay.hidden=true;
-  activeProduct=null;
+  activeProduct=null;activeQtyToken=null;
 }
 function confirmProductQty(){
   if(!activeProduct)return;
+  // V2 does not select a financial stock class. The canonical plan is scoped
+  // to the authorized warehouse/batch, and the server rechecks live balances.
+  if(activeQtyToken||window.BBUnifiedStockPicker?.active()){
+    try{
+      const picker=window.BBUnifiedStockPicker;
+      if(!picker.active()||!activeQtyToken)throw Error('Stock source changed. Reopen the product picker.');
+      const product=activeProduct;
+      if(movement()==='DAMAGE_CLEAR'&&!window.flowSupplierAllows(product.productCode))throw Error('Product is not available for the selected supplier.');
+      const selected=picker.read(product.productCode,$('bbMobileQtyInput').value,activeQtyToken);
+      if(!Array.isArray(items)||items.some(x=>clean(x.productCode)===clean(product.productCode)))
+        throw Error('This product is already in the selected stock movement.');
+      items.push({productCode:product.productCode,productName:product.productName||product.productCode,unit:product.unit,
+        qty:selected.qty,unitCost:0,availableBefore:selected.available});
+      if(typeof clearProductSearch==='function')clearProductSearch();
+      if(typeof renderItems==='function')renderItems();
+      if(typeof updatePreview==='function')updatePreview();
+      closeQtyModal();setStatus('Product added. Review expiry quantities before saving.','success');
+      setTimeout(syncAllV2,0);
+    }catch(error){setStatus(clean(error?.message)||'Could not add stock product.','error')}
+    return;
+  }
   const batch=movement()==='BATCH_STOCK';
   const allowance=movement()==='STAFF_ALLOWANCE';
   const warehouseDamage=movement()==='STOCK_DAMAGE'&&damageMode()==='WAREHOUSE';

@@ -7,7 +7,7 @@ const isBackSale=()=>document.body.classList.contains('bb-stock-mobile') &&
   document.body.dataset.bbMovement==='BACK_SALE';
 function decorate(){
   const body=host();
-  if(!body||!isBackSale())return;
+  if(!body||!isBackSale()||window.BBUnifiedStockPicker?.active())return;
   [...body.querySelectorAll('tr')].forEach((tr,i)=>{
     if(tr.querySelector('td.empty')||tr.dataset.bbBackSaleEdit==='1')return;
     const cells=tr.querySelectorAll('td');
@@ -36,7 +36,7 @@ function decorate(){
   });
 }
 function update(input,finalize){
-  if(!isBackSale())return;
+  if(!isBackSale()||window.BBUnifiedStockPicker?.active())return;
   const tr=input.closest('tr');
   const index=Number(tr?.dataset.bbBackSaleIndex);
   if(!Number.isInteger(index)||!items[index])return;

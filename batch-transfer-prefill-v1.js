@@ -56,7 +56,7 @@ function init(){
       '<button id="batchTransferPrefillRefresh" type="button">↻ Refresh</button>'+
       '<button id="batchTransferPrefillLoad" type="button">Load into Form</button>'+
     '</div>'+
-    '<small id="batchTransferPrefillStatus" style="display:block;margin-top:7px">Loads Source Batch + new team + planned items. Purchased is the default source; you can move Qty to Zero-Cost before Save.</small>';
+    '<small id="batchTransferPrefillStatus" style="display:block;margin-top:7px">Loads Source Batch + new team + planned items. Review physical quantity and expiry before Save.</small>';
   box.appendChild(panel);
 
   const status=text=>{$('batchTransferPrefillStatus').textContent=text};
@@ -91,6 +91,7 @@ function init(){
   $('batchTransferPrefillRefresh').onclick=()=>refresh(false);
 
   $('batchTransferPrefillLoad').onclick=async()=>{
+    if($('batchTransferPrefillLoad').disabled)return;
     const value=$('batchTransferPrefillSelect').value;
     if(value==='')return status('Choose a Batch Transfer first.');
     const row=saved[Number(value)];
@@ -133,8 +134,9 @@ function init(){
       setIndex('driverSelect',drivers,'staffId',fields.driver1);
       setIndex('driver2Select',drivers,'staffId',fields.driver2);
 
+      const v2rows=await window.BBUnifiedPrefill.check(p,'B:'+sourceBatchId,'FEFO',[fields.date||'',window.BBLots.today()].sort().pop(),products);
       const shortfalls=[];
-      items=(p.items||[]).slice().sort((a,b)=>window.BBProductOrder?.compare(a,b)||0).map(x=>{
+      items=v2rows?[]:(p.items||[]).slice().sort((a,b)=>window.BBProductOrder?.compare(a,b)||0).map(x=>{
         const code=String(x.code||x.productCode||'');
         const product=products.find(y=>String(y.productCode)===code);
         if(!product)return null;
@@ -164,22 +166,24 @@ function init(){
       if(typeof updatePreview==='function')updatePreview();
       if(typeof window.updateProductAvailability==='function')window.updateProductAvailability();
 
-      await request('consume',{allocation_id:row.allocation_id});
+      const claimed=await request('consume',{allocation_id:row.allocation_id});
+      if(v2rows){try{window.BBUnifiedPrefill.assertClaim(p,claimed.transfer);items=v2rows.slice().sort((a,b)=>window.BBProductOrder?.compare(a,b)||0);window.renderItems();updatePreview();window.updateProductAvailability?.()}catch(e){items=[];window.renderItems();updatePreview();throw e}}
       saved=saved.filter(x=>x.allocation_id!==row.allocation_id);
       $('batchTransferPrefillSelect').replaceChildren(new Option('Refresh to see pending Batch Transfers',''));
 
       status(
         'Imported '+items.length+' product'+(items.length===1?'':'s')+' from '+sourceBatchId+
-        '. Purchased Out defaults to the planned Qty. Review Purchased / Zero-Cost before normal Save.'+
+        (v2rows?'. Review physical quantities and expiry dates before normal Save.':'. Purchased Out defaults to the planned Qty. Review Purchased / Zero-Cost before normal Save.')+
         (shortfalls.length?' ⚠ '+shortfalls.join(' | '):'')
       );
     }catch(error){
-      status('Batch Transfer was not consumed: '+error.message);
+      status('Batch Transfer import not confirmed: '+error.message);
     }finally{
       button.disabled=false;
     }
   };
 
+  $('saveBtn')?.addEventListener('click',event=>{if($('batchTransferPrefillLoad').disabled){event.preventDefault();event.stopImmediatePropagation();status('Finishing Batch Transfer import. Please wait.');}},true);
   // Manual Refresh only: no 15-second batch transfer polling.
 }
 

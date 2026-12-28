@@ -1,4 +1,4 @@
-/* BIG BROTHER — Customer Borrow Stock / Clear Borrowed Stock */
+/* BIG BROTHER — Stock Loan / Stock Loan Return */
 (function(){
 'use strict';
 
@@ -83,8 +83,8 @@ function ensureFields(){
     wrap.innerHTML=
       '<div class="grid">'+
         '<div class="field"><label>Customer Name</label><div class="search-picker bb-borrow-customer-picker"><input id="bbBorrowCustomerName" autocomplete="off" spellcheck="false" placeholder="Type customer name"><div id="bbBorrowCustomerResults" class="product-search-results"></div></div><div class="helper">Type a keyword and tap the customer name. New names can also be typed manually.</div></div>'+
-        '<div class="field"><label>Borrow Date (actual date)</label><input type="date" id="bbBorrowActualDate" required><div class="helper">The original date the customer loaned the stock; used on reports and receipts.</div></div>'+ 
-        '<div class="field"><label>Open Batch</label><select id="bbBorrowBatch"><option value="">Select Open Batch</option></select><div class="helper">Borrowed stock goes directly into this Batch as Purchased stock for normal COGS.</div></div>'+
+        '<div class="field"><label>Stock Loan Date (actual date)</label><input type="date" id="bbBorrowActualDate" required><div class="helper">The original date the customer loaned the stock; used on reports and receipts.</div></div>'+ 
+        '<div class="field"><label>Open Batch</label><select id="bbBorrowBatch"><option value="">Select Open Batch</option></select><div class="helper">Stock is received into this batch. Valuation follows the active inventory costing method.</div></div>'+
       '</div>';
     parent.insertBefore(wrap,anchor.nextSibling);
   }
@@ -96,7 +96,7 @@ function ensureFields(){
     wrap.hidden=true;
     wrap.innerHTML=
       '<div class="grid">'+
-        '<div class="field"><label>Borrow Reference</label><select id="bbBorrowRef"><option value="">Select Outstanding Borrow</option></select></div>'+
+        '<div class="field"><label>Stock Loan Reference</label><select id="bbBorrowRef"><option value="">Select Outstanding Stock Loan</option></select></div>'+
         '<div class="field"><label>Current Open Batch</label><select id="bbBorrowClearBatch"><option value="">Select Current Open Batch</option></select><div class="helper">Returned stock is deducted from the salesman\'s current Batch. No Sale / COGS is created.</div></div>'+
       '</div>';
     parent.insertBefore(wrap,$('bbBorrowStockFields').nextSibling);
@@ -254,7 +254,7 @@ function fillBorrowRefs(){
   if(!select)return;
   const keep=clean(select.value);
   const rows=Array.isArray(borrowData.borrows)?borrowData.borrows:[];
-  select.innerHTML='<option value="">Select Outstanding Borrow</option>'+
+  select.innerHTML='<option value="">Select Outstanding Stock Loan</option>'+
     rows.map(b=>{
       const label=[
         clean(b.borrowId),
@@ -309,7 +309,7 @@ async function refreshBorrowOptions(silent=true){
     return borrowData;
   }catch(error){
     if(!silent&&typeof setStatus==='function'){
-      setStatus(clean(error?.message)||'Could not load Borrow Stock records.','error');
+      setStatus(clean(error?.message)||'Could not load Stock Loan records.','error');
     }
     throw error;
   }finally{
@@ -354,10 +354,10 @@ function syncCustomFields(){
 try{
   if(typeof FLOW_CATEGORIES!=='undefined'){
     if(!FLOW_CATEGORIES.INFLOW.some(x=>x.value===BORROW)){
-      FLOW_CATEGORIES.INFLOW.push({value:BORROW,label:'Borrow Stock from Customer'});
+      FLOW_CATEGORIES.INFLOW.push({value:BORROW,label:'Stock Loan'});
     }
     if(!FLOW_CATEGORIES.OUTFLOW.some(x=>x.value===CLEAR)){
-      FLOW_CATEGORIES.OUTFLOW.push({value:CLEAR,label:'Clear Borrowed Stock'});
+      FLOW_CATEGORIES.OUTFLOW.push({value:CLEAR,label:'Stock Loan Return'});
     }
   }
 }catch(_){}
@@ -436,7 +436,7 @@ if(typeof currentAvailable==='function'){
 if(typeof availableLabel==='function'){
   const baseAvailableLabel=availableLabel;
   availableLabel=function(){
-    if(movement()===BORROW)return 'Borrow Stock';
+    if(movement()===BORROW)return 'Stock Loan';
     if(movement()===CLEAR)return 'Current Batch';
     return baseAvailableLabel.apply(this,arguments);
   };
@@ -447,7 +447,7 @@ if(typeof movementLabel==='function'){
   const baseMovementLabel=movementLabel;
   movementLabel=function(){
     if(movement()===BORROW)return 'Customer → Batch';
-    if(movement()===CLEAR)return 'Batch → Borrow Customer';
+    if(movement()===CLEAR)return 'Batch → Customer';
     return baseMovementLabel.apply(this,arguments);
   };
   window.movementLabel=movementLabel;
@@ -511,20 +511,20 @@ if(typeof validate==='function'){
     if(base)return base;
 
     if(movement()===BORROW){
-      if(!d.borrowDate || !/^\d{4}-\d{2}-\d{2}$/.test(d.borrowDate))return 'Valid Borrow Date is required.';
+      if(!d.borrowDate || !/^\d{4}-\d{2}-\d{2}$/.test(d.borrowDate))return 'Valid Stock Loan Date is required.';
       if(!clean(d.customerName))return 'Customer Name is required.';
       if(!d.batchId)return 'Open Batch is required.';
     }
 
     if(movement()===CLEAR){
-      if(!d.borrowId)return 'Borrow Reference is required.';
+      if(!d.borrowId)return 'Stock Loan Reference is required.';
       if(!d.batchId)return 'Current Open Batch is required.';
       for(const x of d.items||[]){
         const q=number(x.qty);
         const outstanding=outstandingFor(x.productCode);
         const available=clearAvailableFor(x.productCode);
         if(q>outstanding+EPS){
-          return (x.productName||x.productCode)+': Qty '+q+' exceeds Borrow Outstanding '+outstanding+'.';
+          return (x.productName||x.productCode)+': Qty '+q+' exceeds Outstanding Stock Loan Quantity '+outstanding+'.';
         }
         if(q>available+EPS){
           return (x.productName||x.productCode)+': Qty '+q+' exceeds Current Batch '+available+'.';
@@ -543,7 +543,7 @@ if(typeof addProduct==='function'){
     if(movement()===CLEAR){
       const borrow=selectedBorrow();
       const batch=selectedClearBatch();
-      if(!borrow)return typeof setStatus==='function'&&setStatus('Select a Borrow Reference first.','error');
+      if(!borrow)return typeof setStatus==='function'&&setStatus('Select a Stock Loan Reference first.','error');
       if(!batch)return typeof setStatus==='function'&&setStatus('Select a Current Open Batch first.','error');
 
       let p=null,q=0;
@@ -554,7 +554,7 @@ if(typeof addProduct==='function'){
         const max=Math.min(outstanding,available);
         if(q>max+EPS){
           return typeof setStatus==='function'&&setStatus(
-            (p.productName||p.productCode)+': Max clear Qty is '+max.toLocaleString()+'.',
+            (p.productName||p.productCode)+': Maximum return quantity is '+max.toLocaleString()+'.',
             'error'
           );
         }

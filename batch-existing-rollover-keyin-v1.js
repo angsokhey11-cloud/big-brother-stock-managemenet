@@ -10,7 +10,16 @@ const esc=v=>str(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"
 const PENDING_KEY='BB_STOCK_KEYIN_EXISTING_BATCH_PENDING_V1';
 const EPS=.000001;
 let batches=[],sourceItems=[],selected={},loading=false,saving=false,lastRevision='',lastReceipt=null;
-let initialized=false;
+let initialized=false,sourceEpoch=0,sourceReady=false;
+const v2=()=>!!window.BBInventoryV2?.active();
+function eligible(x){
+ const date=[window.BBLots.today(),$('activityDate')?.value||''].sort().pop();
+ return (x.expiryLots||[]).reduce((n,p)=>n+(p.expiryDate==='unknown'||p.expiryDate>=date?num(p.qty):0),0);
+}
+function validQty(q,max){return Number.isFinite(q)&&q>=0&&Math.abs(q*1e6-Math.round(q*1e6))<1e-5&&q<=max+EPS}
+const qtyText=q=>Number(q).toLocaleString("en-US",{maximumFractionDigits:6});
+function carryQty(x){return Number(selected[str(x.productCode)]??0)}
+
 
 function rpc(name,args={}){
   if(!window.BBStockAdapter||typeof window.BBStockAdapter.rpc!=='function')
@@ -89,8 +98,27 @@ function selectOptions(){
     )+'</option>').join('');
   if(batches.some(b=>b.batchId===oldTarget&&b.batchId!==src.value))dst.value=oldTarget;
 }
-function listSource(){
-  const b=sourceBatch();
+async function listSource(){
+  const b=sourceBatch(),epoch=++sourceEpoch;
+  sourceReady=false;sourceItems=[];
+  try{
+    const active=await window.BBInventoryV2.ready();
+    if(epoch!==sourceEpoch)return;
+    if(active){
+      const plans=b?await window.BBInventoryV2.plan('B:'+b.batchId):{};
+      if(epoch!==sourceEpoch||b?.batchId!==sourceBatch()?.batchId)return;
+      const map=new Map(lineItems(b).map(x=>[str(x.productCode),x]));
+      sourceItems=Object.entries(plans).map(([code,plan])=>{
+        if(+plan.inventoryCostVersion!==2||!Array.isArray(plan.lots)||!map.has(code)||
+          Math.abs(num(plan.quantity)-plan.lots.reduce((n,p)=>n+num(p.qty),0))>EPS)
+          throw Error('Batch expiry balance is not reconciled: '+code);
+        return {...map.get(code),pendingQty:num(plan.quantity),expiryLots:plan.lots};
+      }).filter(x=>physical(x)>EPS);
+      for(const code of Object.keys(selected))if(!sourceItems.some(x=>x.productCode===code))delete selected[code];
+      sourceReady=true;renderLines();return;
+    }
+  }catch(e){if(epoch===sourceEpoch){sourceItems=[];renderLines();status(e.message,true)}return}
+
   sourceItems=lineItems(b).filter(x=>physical(x)>EPS);
   const next={};
   for(const x of sourceItems){
@@ -102,7 +130,7 @@ function listSource(){
     }
   }
   selected=next;
-  renderLines();
+  sourceReady=true;renderLines();
 }
 function renderLines(){
   const host=$('bbCarryLines');
@@ -117,6 +145,7 @@ function renderLines(){
   }
   host.innerHTML=sourceItems.map((x,i)=>{
     const code=str(x.productCode),max=physical(x),p=purchased(x),z=zero(x),part=splitFor(code,x);
+    if(v2())return '<div class="bb-carry-item"><div class="bb-carry-desc"><strong>'+ (i+1)+'. '+esc(x.productName||code)+'</strong><small>'+esc(code)+' · '+qtyText(eligible(x))+' transferable / '+qtyText(max)+' physical</small></div><label>Transfer Qty<input class="bb-carry-qty bb-carry-total-qty" type="number" min="0" step="0.000001" inputmode="decimal" max="'+eligible(x)+'" data-code="'+esc(code)+'" value="'+esc(carryQty(x))+'"></label></div>';
     return '<div class="bb-carry-item"><div class="bb-carry-desc"><strong>'+(i+1)+'. '+esc(x.productName||code)+'</strong>'+
       '<small>'+esc(code)+' · Available '+max+' '+esc(x.unit||'PCS')+
       '<span class="bb-carry-source-split"> · Purchased '+p+' / Zero-Cost '+z+'</span></small></div>'+
@@ -129,6 +158,10 @@ function renderLines(){
   host.querySelectorAll('.bb-carry-qty').forEach(input=>input.addEventListener('input',()=>{
     const code=input.dataset.code,source=sourceItems.find(x=>str(x.productCode)===code);
     if(!source)return;
+    if(v2()){
+      selected[code]=input.value.trim()===''?0:Number(input.value);
+      input.dataset.invalid=validQty(carryQty(source),eligible(source))?'0':'1';preview();return;
+    }
     const parts=splitFor(code,source);
     parts[input.dataset.source]=num(input.value);
     selected[code]=parts;
@@ -144,6 +177,7 @@ function preview(){
   if(!box)return;
   let total=0,p=0,z=0,products=0,invalid=false;
   for(const x of sourceItems){
+    if(v2()){const q=carryQty(x);if(!validQty(q,eligible(x)))invalid=true;if(q>EPS){total+=q;products++}continue}
     const parts=splitFor(x.productCode,x),q=parts.purchasedQty+parts.zeroCostQty;
     if(!(q>EPS))continue;
     total+=q;products++;
@@ -153,11 +187,11 @@ function preview(){
   }
   const left=Math.max(0,num(source?.totalRemainingQty)-total);
   box.textContent=source
-    ?'Selected '+products+' products · '+total+' units (Purchased '+p+', Zero-Cost '+z+')\n'+
+    ?'Selected '+products+' products · '+total+' units'+(v2()?'':' (Purchased '+p+', Zero-Cost '+z+')')+'\n'+
       'Old Batch remaining after transfer: '+left+' units\n'+
       (dest?'Destination '+dest.batchId+': '+num(dest.totalRemainingQty)+' → '+(num(dest.totalRemainingQty)+total)+' units':'Select a destination Open Batch.')+
       (left<=EPS&&total>0?'\n✓ Old Batch will be ready for normal Close Batch checks.':'')+
-      (invalid?'\n⚠ Purchased or Zero-Cost Qty exceeds the available source.':'')
+      (invalid?(v2()?'\nReview quantities against eligible expiry lots.':'\n⚠ Purchased or Zero-Cost Qty exceeds the available source.'):'')
     :'Waiting for Source Batch.';
   box.dataset.error=invalid?'1':'0';
 }
@@ -168,16 +202,16 @@ async function refresh(){
     const data=await rpc('bb_stock_keyin_fast');
     batches=(data.openBatches||[]).filter(b=>isOpen(b)&&num(b.totalRemainingQty)>EPS);
     lastRevision=str(data.revision);
-    selectOptions();listSource();
-    status('Live stock loaded · '+batches.length+' Open Batches. Stock is not moved until you confirm Save.');
+    window.BBInventoryV2?.clear();selectOptions();await listSource();
+    if(sourceReady)status('Live stock loaded · '+batches.length+' Open Batches. Stock is not moved until you confirm Save.');
   }catch(error){
     status('Could not load live Batch stock: '+(error?.message||String(error)),true);
   }finally{loading=false;setButtons(false);pendingUi()}
 }
 function fillAll(){
-  if(!sourceBatch())return status('Choose your old Source Batch first.',true);
+  if(!sourceBatch()||!sourceReady)return status('Choose your old Source Batch and wait for the live balance.',true);
   selected={};
-  for(const x of sourceItems)selected[str(x.productCode)]={
+  for(const x of sourceItems)selected[str(x.productCode)]=v2()?eligible(x):{
     purchasedQty:purchased(x),zeroCostQty:zero(x)
   };
   renderLines();
@@ -191,9 +225,9 @@ function receipt(result){
   if(!box)return;
   box.hidden=false;
   box.textContent='✓ Saved: '+str(result.sourceBatchId)+' → '+str(result.targetBatchId)+
-    '\nMoved '+num(result.transferQty)+' units (Purchased '+
+    '\nMoved '+num(result.transferQty)+' units'+(v2()?' (unified inventory)':' (Purchased '+
     (result.lines||[]).reduce((a,x)=>a+num(x.purchasedQty),0)+', Zero-Cost '+
-    (result.lines||[]).reduce((a,x)=>a+num(x.zeroCostQty),0)+'). Movement '+str(result.movementId)+'.'+
+    (result.lines||[]).reduce((a,x)=>a+num(x.zeroCostQty),0)+')')+'. Movement '+str(result.movementId)+'.'+
     (result.sourceCleared?'\nOld Batch has no remaining stock. Use Stock Report → Close Batch after checking outstanding damage.':
       '\nOld Batch still has '+num(result.sourceRemainingQty)+' units.');
 }
@@ -216,12 +250,17 @@ async function checkPending(){
   finally{setButtons(false);pendingUi()}
 }
 async function save(){
-  if(saving)return;
+  if(saving||!sourceReady)return;
   const source=sourceBatch(),dest=targetBatch();
   if(!source||!dest)return status('Select both Source and Destination Open Batches.',true);
   if(source.batchId===dest.batchId)return status('Source and Destination must be different.',true);
   const items=[],split=[];let qty=0,invalid=false;
   for(const x of sourceItems){
+    if(v2()){
+      const q=carryQty(x);if(!validQty(q,eligible(x)))invalid=true;
+      if(q>EPS){items.push({productCode:str(x.productCode),qty:q});split.push((x.productName||x.productCode)+': '+q);qty+=q}
+      continue;
+    }
     const parts=splitFor(x.productCode,x);
     const q=parts.purchasedQty+parts.zeroCostQty;
     if(!(q>EPS))continue;
@@ -233,11 +272,11 @@ async function save(){
     qty+=q;
   }
   if(!items.length)return status('Enter Qty or choose Transfer All Remaining.',true);
-  if(invalid)return status('Purchased or Zero-Cost Qty exceeds current Source stock. Please correct before Save.',true);
+  if(invalid)return status(v2()?'Review transfer quantities against eligible expiry lots.':'Purchased or Zero-Cost Qty exceeds current Source stock. Please correct before Save.',true);
   const activityDate=str($('activityDate')?.value);
   if(!activityDate)return status('Choose Transaction Date above.',true);
   try{window.flowCarryPrepare(items,source.batchId)}catch(e){return status(e.message,true)}
-  const signature=JSON.stringify({sourceBatchId:source.batchId,targetBatchId:dest.batchId,activityDate,items});
+  const signature=JSON.stringify({sourceBatchId:source.batchId,targetBatchId:dest.batchId,activityDate,items,...(v2()?{inventoryCostVersion:2}:{})});
   let pending=pendingRead();
   if(pending&&pending.signature!==signature){
     status('A previous transfer request is unresolved. Use Check Previous Transfer before changing the transfer.',true);
@@ -254,12 +293,13 @@ async function save(){
       signature,sourceBatchId:source.batchId,targetBatchId:dest.batchId
     };
     pendingWrite(pending);
+    if(v2()&&pendingRead()?.id!==pending.id)return status("Cannot persist the transfer request. Enable local storage and retry.",true);
   }
   saving=true;setButtons(true);status('Posting stock transfer transaction…');
   try{
     const result=await rpc('bb_flow_save',{p_payload:{movementType:'BATCH_TRANSFER',expiryPlanVersion:1,
       requestId:pending.id,sourceBatchId:source.batchId,targetBatchId:dest.batchId,
-      activityDate,items
+      activityDate,items,...(v2()?{inventoryCostVersion:2}:{})
     }});
     if(!result?.success)throw Error(result?.message||'Transfer could not be confirmed');
     receipt(result);pendingWrite(null);
@@ -346,6 +386,7 @@ function makeUi(){
   host.appendChild(panel);
   $('bbCarryMode').addEventListener('change',applyMode);
   $('bbCarrySource').addEventListener('change',()=>{selected={};selectOptions();listSource()});
+  $('activityDate')?.addEventListener('change',()=>{if(mode()&&v2()&&sourceReady)renderLines()});
   $('bbCarryTarget').addEventListener('change',preview);
   $('bbCarryRefresh').addEventListener('click',refresh);
   $('bbCarryFillAll').addEventListener('click',fillAll);

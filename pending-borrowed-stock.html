@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BIG BROTHER — Outstanding Stock Loans</title>
+<title>BIG BROTHER — Outstanding Stock Loan</title>
 <style>
 :root{font-family:Segoe UI,Arial,sans-serif;color:#193d69;background:#f2f6fb}*{box-sizing:border-box}
 body{margin:0}.wrap{max-width:1400px;margin:auto;padding:20px}.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -63,7 +63,7 @@ html.bb-borrow-phone .tablewrap{max-width:100%;overflow-x:auto}
 </head>
 <body>
 <div class="wrap">
- <div class="head"><div><h1>Outstanding Stock Loans</h1><p>Outstanding quantities by customer, product and return receipt</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="summary">📄 Summary / Print</button><button class="btn" id="refresh">↻ Refresh</button></div></div>
+ <div class="head"><div><h1>Outstanding Stock Loan</h1><p>Outstanding quantities by customer, product and return receipt</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="summary">📄 Summary / Print</button><button class="btn" id="refresh">↻ Refresh</button></div></div>
  <p id="updated">Connecting to BIG BROTHER Database…</p><div id="status" class="status" role="alert"></div>
  <div class="stats"><div class="stat"><small>Open stock loans</small><strong id="sReceipts">—</strong></div><div class="stat"><small>Remaining units</small><strong id="sPending">—</strong></div><div class="stat"><small>Pending product lines</small><strong id="sLines">—</strong></div></div>
  <div class="filters"><input id="search" placeholder="Search customer, product, stock loan ID or batch"><select id="location"><option value="">All assigned locations</option></select><select id="salesman"><option value="">All salespersons</option></select></div>
@@ -177,7 +177,7 @@ $('refresh').onclick=load;$('summary').onclick=showSummary;['search','location',
 $('records').addEventListener('click',e=>{const btn=e.target.closest('[data-receipt]');if(btn)review(btn.dataset.receipt)});
 $('close').onclick=close;$('print').onclick=()=>window.print();
 $('telegram').onclick=()=>{
- const title=$('receiptTitle').textContent||'BIG BROTHER — Outstanding Stock Loans';
+ const title=$('receiptTitle').textContent||'BIG BROTHER — Outstanding Stock Loan';
  const content=$('receiptBody').innerText||$('receiptBody').textContent||'';
  const message=title+'\n'+content.trim();
  window.open('https://t.me/share/url?url=&text='+encodeURIComponent(message),'_blank','noopener,noreferrer');

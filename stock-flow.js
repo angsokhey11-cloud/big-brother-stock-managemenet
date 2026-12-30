@@ -305,41 +305,56 @@ function dates(src){
  if(!contexts.has(src))contexts.set(src,rpc('bb_flow_context',{p_source:src}).then(x=>x.dates).catch(e=>{contexts.delete(src);throw e}));
  return contexts.get(src);
 }
-function editor(item,src,allow,container){
+function editor(item,src,allow,container,onChange){
  const code=item.replacementProductCode||item.productCode||item.dataset?.code;
  let s=state.get(item);
  if(!s||s.src!==src||s.code!==code){
- s={src,code,parts:[{expiryDate:item.expiryDate||'',qty:''}]};state.set(item,s);
+ s={src,code,parts:item.expirySource===src&&item.expiryParts?.length?item.expiryParts.map(p=>({...p})):[{expiryDate:item.expiryDate||'',qty:''}]};state.set(item,s);
  }
  const root=node('div',null,'sf-dates');container.append(root);
+ // The row label and the save payload share these exact parts. Never infer
+ // the selected date from a native select's visual default or event timing.
+ const notify=()=>{if(state.get(item)===s&&root.isConnected)onChange(s.parts)};
+ const changed=()=>{s.touched=true;notify()};
  function draw(){
  root.replaceChildren();
  s.parts.forEach((part,i)=>{
  const row=node('div');root.append(row);
  if(s.parts.length>1){
- const q=node('input');q.type='number';q.step='any';q.min='0';q.placeholder='Qty';q.value=part.qty;q.setAttribute('aria-label','Quantity for expiry '+(i+1));q.oninput=()=>part.qty=q.value;row.append(q);
+ const q=node('input');q.type='number';q.step='any';q.min='0';q.placeholder='Qty';q.value=part.qty;q.setAttribute('aria-label','Quantity for expiry '+(i+1));q.oninput=()=>{part.qty=q.value;changed()};row.append(q);
  }
  if(src){
  const select=node('select');select.setAttribute('aria-label','Expiry date for '+code);
  select.add(new Option('Select expiry',''));
- for(const d of s.options||[])if(d!=='unknown'||!allow)select.add(new Option(format(d),d));
+ const options=(s.options||[]).filter(d=>d!=='unknown'||!allow);
+ for(const d of options)select.add(new Option(format(d),d));
  if(allow)select.add(new Option('Select another date','manual'));
+ // A previously entered actual date remains a manual entry if it is
+ // not one of the current source's dates.
+ if(allow&&s.optionsReady&&part.expiryDate&&!options.includes(part.expiryDate))part.manual=true;
  select.value=part.manual?'manual':part.expiryDate;
- select.onchange=()=>{part.manual=select.value==='manual';part.expiryDate=part.manual?'':select.value;draw()};
+ if(select.selectedIndex<0)select.value='';
+ select.onchange=()=>{s.touched=true;part.manual=select.value==='manual';part.expiryDate=part.manual?'':select.value;draw()};
  row.append(select);
  }
  if(!src||part.manual){
  const date=node('input');date.type='date';date.value=part.expiryDate;date.setAttribute('aria-label','Expiry date for '+code);
- const label=node('small',format(part.expiryDate));date.onchange=()=>{part.expiryDate=date.value;label.textContent=format(date.value)};row.append(date,label);
+ const label=node('small',format(part.expiryDate));const update=()=>{part.expiryDate=date.value;label.textContent=format(date.value);changed()};date.oninput=update;date.onchange=update;row.append(date,label);
  }
- if(s.parts.length>1)row.append(button('×',()=>{s.parts.splice(i,1);draw()}));
- if(i===s.parts.length-1)row.append(button('+ Date',()=>{s.parts.push({expiryDate:'',qty:''});draw()}));
+ if(s.parts.length>1)row.append(button('×',()=>{s.touched=true;s.parts.splice(i,1);draw()}));
+ if(i===s.parts.length-1)row.append(button('+ Date',()=>{s.touched=true;s.parts.push({expiryDate:'',qty:''});draw()}));
  });
+ notify();
  }
  draw();
- if(src)dates(src).then(map=>{s.options=map[code]||[];if(!root.isConnected)return;
- if(!allow&&s.options.length===1&&!s.parts[0].expiryDate)s.parts[0].expiryDate=s.options[0];
- if(!s.parts.some(p=>p.manual))draw()
+ if(src)dates(src).then(map=>{
+ if(!root.isConnected||state.get(item)!==s)return;
+ s.options=[...new Set(map[code]||[])];s.optionsReady=true;
+ const choices=s.options.filter(d=>d!=='unknown'||!allow);
+ // A sole known expiry is a usable recommendation for manual batch damage
+ // too. Multiple dates remain a physical choice; never guess a split.
+ if((!allow||isBatch())&&!s.touched&&s.parts.length===1&&!s.parts[0].manual&&!s.parts[0].expiryDate&&choices.length===1)s.parts[0].expiryDate=choices[0];
+ draw();
  }).catch(warn);
 }
 const lots=BBLots.create(rpc);
@@ -358,9 +373,9 @@ function expiryControl(item,src,allow,container,carry=false){
  container.append(launch,dialog);
  function show(parts,err){
   const n=parts.length,unknown=parts.some(p=>p.expiryDate==='unknown');
-  const label=err?'Review':!n||!parts[0].expiryDate?'Select':n>1?n+' dates':unknown?'Unknown':format(parts[0].expiryDate);
+  const selected=parts.filter(p=>p.expiryDate);const label=err||selected.length>0&&selected.length!==n?'Review':!selected.length?'Select expiry':selected.map(p=>format(p.expiryDate)+(n>1?' ('+p.qty+')':'')).join(' · ');
   if(launch.textContent!==label)launch.textContent=label;
-  launch.dataset.tone=err?'bad':unknown?'warn':'ok';
+  launch.style.whiteSpace='normal';launch.title=label;launch.dataset.tone=err?'bad':unknown?'warn':'ok';
   const text=(cfg?cfg+' · ':'')+(qty()||0)+' '+(item.unit||'units')+(err?' · '+err:'');
   if(hint.textContent!==text)hint.textContent=text
  }
@@ -376,10 +391,10 @@ function expiryControl(item,src,allow,container,carry=false){
   parent._lotUpdate=ed.update;
   if(!parent.dataset.lotListen){parent.dataset.lotListen='1';parent.addEventListener('input',e=>{if(!e.target.closest('dialog'))queueMicrotask(()=>parent._lotUpdate?.())})}
  }else{
-  editor(item,src,allow,content);
-  const refresh=()=>show(state.get(item)?.parts||[],null);
-  refresh();content.addEventListener('change',()=>queueMicrotask(refresh),true);content.addEventListener('click',()=>queueMicrotask(refresh),true);
-  if(src)dates(src).then(refresh).catch(()=>{})
+  const refresh=ps=>show(ps||[],null);
+  editor(item,src,allow,content,refresh);
+  // Reopening or closing the picker must show the same saved selection.
+  dialog.addEventListener('close',()=>refresh(state.get(item)?.parts));
  }
 }
 

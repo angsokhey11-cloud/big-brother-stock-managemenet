@@ -1078,7 +1078,7 @@ try{
  const backSaleEditor='\n\n<script src="mobile-back-sale-edit-v1.js?v=20261227-quantityv2"><\/script>\n';
  const sourceSelectorScript='\n<script src="back-sale-source-selector-v1.js?v=20261227-quantityv2"><\/script>\n';
  const carryForwardScript='\n<script src="batch-existing-rollover-keyin-v1.js?v=20261227-stockreadv2"><\/script>\n';
- html=html.slice(0,bodyClose)+scripts+prefillScripts+compactBatchCss+backSaleEditor+sourceSelectorScript+carryForwardScript+'\n<script src="batch-selling-window-keyin-v1.js?v=20261112-issue1"><\/script>\n'+'<scr'+'ipt src="expiry-lots.js?v=20261227-inventoryv2"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow-contract.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-quantity-picker.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-flow.js?v=20261228-accounting-fixes" ></scr'+'ipt>'+html.slice(bodyClose);
+ html=html.slice(0,bodyClose)+scripts+prefillScripts+compactBatchCss+backSaleEditor+sourceSelectorScript+carryForwardScript+'\n<script src="batch-selling-window-keyin-v1.js?v=20261112-issue1"><\/script>\n'+'<scr'+'ipt src="expiry-lots.js?v=20261227-inventoryv2"></scr'+'ipt><link rel="stylesheet" href="lots.css?v=1"><link rel="stylesheet" href="phone.css?v=2"><scr'+'ipt src="stock-flow-contract.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-quantity-picker.js?v=20261227-stockreadv2"></scr'+'ipt><scr'+'ipt src="stock-flow.js?v=20261230-damage-expiry1" ></scr'+'ipt>'+html.slice(bodyClose);
  html=html.replace('<html lang="en">','<html lang="en" data-bb-stock-flow-boot="loading">');
  document.open();document.write(html);document.close();
 }catch(error){

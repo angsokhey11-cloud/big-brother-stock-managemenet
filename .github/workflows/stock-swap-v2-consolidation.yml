@@ -1,0 +1,16 @@
+name: Stock Swap V2 consolidation regression
+on:
+  push:
+    branches: [stock-swap-v2-consolidation, main]
+    paths: ['adjustment.html','adjustment-mobile.html','tests/stock-swap-v2-consolidation.cjs','.github/workflows/stock-swap-v2-consolidation.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/stock-swap-v2-consolidation.cjs

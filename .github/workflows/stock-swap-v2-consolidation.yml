@@ -1,8 +1,8 @@
 name: Stock Swap V2 consolidation regression
 on:
   push:
-    branches: [stock-swap-v2-consolidation, stock-adjustment-permission, main]
-    paths: ['adjustment.html','adjustment-mobile.html','tests/stock-swap-v2-consolidation.cjs','.github/workflows/stock-swap-v2-consolidation.yml']
+    branches: [stock-swap-v2-consolidation, stock-adjustment-permission, stock-swap-recovery, main]
+    paths: ['adjustment.html','adjustment-mobile.html','tests/stock-swap-v2-consolidation.cjs','tests/stock-swap-recovery.cjs','.github/workflows/stock-swap-v2-consolidation.yml']
 permissions:
   contents: read
 jobs:
@@ -14,3 +14,5 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/stock-swap-v2-consolidation.cjs
+
+      - run: node tests/stock-swap-recovery.cjs

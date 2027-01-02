@@ -157,7 +157,7 @@ button{cursor:pointer}
         <div id="valueBalance" class="side-note" style="margin-top:9px">Inventory value: Add Swap OUT products to calculate the weighted transfer cost.</div>
 
         <div class="success" id="successPanel"><strong id="successTitle">Stock Swap saved.</strong><span id="successText"></span></div>
-        <div class="save-actions"><button id="clearBtn" class="btn" type="button">Clear Preview</button><button id="checkSwapPending" class="btn" type="button" hidden>Check previous swap</button><button id="saveBtn" class="btn primary" type="button" disabled>Save Stock Swap</button></div>
+        <div class="save-actions"><button id="clearBtn" class="btn" type="button">Clear Preview</button><button id="checkSwapPending" class="btn" type="button" hidden>Resolve previous swap</button><button id="saveBtn" class="btn primary" type="button" disabled>Save Stock Swap</button></div>
       </div>
     </main>
 
@@ -192,7 +192,28 @@ const balance=p=>num(v2()?p?.warehouseQty:p?.warehousePurchased);
 const pendingKey='BB_UNIFIED_STOCK_SWAP_REQUEST';
 function readPending(){return JSON.parse(localStorage.getItem(pendingKey)||'null')}
 function pendingUi(){try{$('checkSwapPending').hidden=!v2()||!readPending()}catch(e){$('checkSwapPending').hidden=true}}
-$('checkSwapPending').onclick=async()=>{if(saving||!v2())return;try{const p=readPending();if(!p)return;const d=await window.BBStockAdapter.rpc('bb_stock_movement_by_request_id',{p_request_id:p.id});if(d?.found&&d.movementId){localStorage.removeItem(pendingKey);pendingUi();clearPreview();await loadSnapshot($('location').value);setStatus('Previous Stock Swap '+d.movementId+' confirmed.','ok')}else setStatus('No confirmed swap found. Retry with the original selections only.','warn')}catch(e){setStatus(e.message||String(e),'error')}};
+$('checkSwapPending').onclick=async()=>{
+  if(saving||!v2()||snapshot?.canCreateAdjustment!==true)return;
+  let p,body;
+  try{p=readPending();if(!p)return;body=JSON.parse(p.signature);if(!body.locationCode||!body.inventoryControllerStaffId)throw Error('Previous request details are missing; contact an administrator.');}
+  catch(e){setStatus(e.message||String(e),'error');return}
+  if(!window.confirm('Resolve previous Stock Swap? If already saved, its receipt will be confirmed. If not saved, the old request will be cancelled so you can continue safely.'))return;
+  saving=true;$('checkSwapPending').disabled=true;$('saveBtn').disabled=true;$('refreshBtn').disabled=true;$('location').disabled=true;
+  try{
+    const d=await window.BBStockAdapter.rpc('bb_stock_resolve_swap_request',{p_request_id:p.id,p_location_code:body.locationCode,p_controller_id:body.inventoryControllerStaffId});
+    if(d?.success!==true||d.requestId!==p.id||!['saved','cancelled'].includes(d.status)||(d.status==='saved'&&!d.movementId))throw Error('Previous swap status is uncertain. Do not submit a new swap.');
+    if(readPending()?.id!==p.id)throw Error('Previous request changed in another window. Check again.');
+    localStorage.removeItem(pendingKey);
+    if(d.status==='saved'){
+      lines=[];selected=null;$('productSearch').value='';$('adjustQty').value='';renderSelected();renderLines();
+      await loadSnapshot($('location').value);setStatus('Previous Stock Swap '+d.movementId+' confirmed. Review current stock before making another swap.','ok');
+    }else{
+      await loadSnapshot($('location').value);
+      setStatus('Previous unsaved swap cancelled safely. Review your current preview and save when ready.','ok');
+    }
+  }catch(e){setStatus(e.message||String(e),'error')}
+  finally{saving=false;$('checkSwapPending').disabled=false;$('refreshBtn').disabled=false;$('location').disabled=false;pendingUi();renderLines()}
+};
 function dateValid(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v}
 function scaled(q){const n=Math.round(q*1e4);if(!Number.isFinite(q)||q<0||!Number.isSafeInteger(n)||Math.abs(q*1e4-n)>1e-5)throw Error('Enter a quantity with up to four decimal places.');return n}
 function expiryRow(date='',available=null){
@@ -502,7 +523,7 @@ async function save(){
     if(v2()){
       const {requestId:ignored,...body}=payload,signature=JSON.stringify(body);
       let pending=readPending();
-      if(pending&&pending.signature!==signature)throw Error('Previous swap is unresolved. Restore the same selections and retry; do not submit a second swap.');
+      if(pending&&pending.signature!==signature)throw Error('Previous swap is unresolved. Click Resolve previous swap to check or safely cancel it before saving this draft.');
       if(!pending){pending={id:payload.requestId,signature};localStorage.setItem(pendingKey,JSON.stringify(pending))}
       payload.requestId=pending.id;
     }

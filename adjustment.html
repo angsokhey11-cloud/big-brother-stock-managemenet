@@ -234,18 +234,18 @@ function requestId(){return 'STKADJ-'+Date.now()+'-'+Math.random().toString(36).
 function reasonName(code){return ({SKU_SWAP:'SKU / Product Correction',PHYSICAL_COUNT:'Physical Count Reclassification',DATA_CORRECTION:'Data Entry Correction',OTHER:'Other'})[code]||''}
 
 async function loadSnapshot(locationCode){
-  const ticket=++snapshotSeq;setStatus('Loading current Warehouse physical stock...');snapshot=null;$('saveBtn').disabled=true;$('expiryAdjustBtn').hidden=true;$('countAdjustBtn').hidden=true;
+  const ticket=++snapshotSeq;setStatus('Loading current Warehouse physical stock...');snapshot=null;$('saveBtn').disabled=true;$('addBtn').disabled=true;$('expiryAdjustBtn').hidden=true;$('countAdjustBtn').hidden=true;
   try{
     if(!window.BBStockAdapter)throw new Error('Stock Supabase adapter did not load.');
     const data=await window.BBStockAdapter.rpc('bb_stock_adjustment_snapshot',{p_location_code:clean(locationCode)||null});
     if(ticket!==snapshotSeq)return;
-    snapshot=data;$('expiryAdjustBtn').hidden=!(v2()&&data.canAdjustExpiry===true);$('countAdjustBtn').hidden=$('expiryAdjustBtn').hidden;
+    snapshot=data;$('addBtn').disabled=data.canCreateAdjustment!==true;$('expiryAdjustBtn').hidden=!(v2()&&data.canAdjustExpiry===true);$('countAdjustBtn').hidden=$('expiryAdjustBtn').hidden;
     if(v2()){document.querySelector('.subtitle').textContent='Reclassify unified warehouse stock between SKUs. Quantity and carrying value stay balanced.';document.querySelector('.notice div').textContent='Same active product group only. Different known average costs are allowed; OUT carrying value consolidates into IN. Equal quantities and actual expiry lots are required.';$('stockBasis').textContent='Unified warehouse inventory';$('selectedPurchased').previousElementSibling.textContent='Available';$('selectedZero').parentElement.hidden=true;$('afterQty').previousElementSibling.textContent='Warehouse';$('adjustQty').step='0.0001'}
     if(!v2())document.querySelector('.notice div').textContent='Same active product group and matching known cost only. Equal OUT and IN quantities; zero-cost inventory is protected.';
     fillSelectors();
     renderRecent();
     $('snapshotTime').textContent=(data.generatedAt||'').replace(' ',' · ')||'Ready';
-    setStatus('Stock Swap ready · '+(data.locationName||data.locationCode||'Warehouse')+(v2()?' · Unified inventory.':' · Purchased stock only.'),'ok');
+    setStatus((data.canCreateAdjustment===true?'Stock Swap ready':'View only · Create permission required')+' · '+(data.locationName||data.locationCode||'Warehouse')+(v2()?' · Unified inventory.':' · Purchased stock only.'),data.canCreateAdjustment===true?'ok':'warn');
     if(selected){selected=(data.products||[]).find(p=>p.productCode===selected.productCode)||null;renderSelected();}
     renderLines();pendingUi();
   }catch(error){if(ticket!==snapshotSeq)return;snapshot=null;$('saveBtn').disabled=true;console.error(error);setStatus(error.message||String(error),'error')}
@@ -356,7 +356,7 @@ function fillSelectors(){
   if((snapshot.locations||[]).some(x=>x.locationCode===keepLoc))loc.value=keepLoc;else if(snapshot.locationCode)loc.value=snapshot.locationCode;
   const ctl=$('controller'),keepCtl=ctl.value;
   ctl.innerHTML='<option value="">Select Inventory Controller</option>'+((snapshot.staff||[]).map(x=>'<option value="'+esc(x.staffId)+'">'+esc(x.staffName)+' — '+esc(x.staffId)+'</option>').join(''));
-  if(v2()){if((snapshot.staff||[]).length!==1)throw Error('Signed-in inventory controller unavailable.');ctl.value=snapshot.staff[0].staffId;ctl.disabled=true}
+  if(v2()){if((snapshot.staff||[]).length!==1&&snapshot.canCreateAdjustment===true)throw Error('Signed-in inventory controller unavailable.');ctl.value=snapshot.staff?.[0]?.staffId||'';ctl.disabled=true}
   else if((snapshot.staff||[]).some(x=>x.staffId===keepCtl))ctl.value=keepCtl;
 }
 
@@ -417,6 +417,7 @@ function updateCalc(){
 }
 function addLine(){
   if(saving)return;
+  if(snapshot?.canCreateAdjustment!==true){setStatus('Create permission is required for Stock Adjustment.','warn');return;}
   if(!snapshot||!selected){setStatus('Select a Product first.','warn');return}
   if(lines.some(x=>x.productCode===selected.productCode)){setStatus(selected.productName+' is already in this Swap. Remove it first if you want to change it.','warn');return}
   const q=num($('adjustQty').value);if(!(q>0)){setStatus('Swap Qty must be greater than 0.','warn');return}
@@ -473,7 +474,7 @@ function renderLines(){
     $('sumNet').textContent='Need OUT '+qty(totals.inQty-totals.outQty);
     $('sumNet').style.color='var(--red)';
   }
-  $('saveBtn').disabled=!snapshot||!totals.balanced||saving;
+  $('saveBtn').disabled=snapshot?.canCreateAdjustment!==true||!totals.balanced||saving;
 }
 function renderRecent(){
   const box=$('recent'),rows=snapshot?.recent||[];
@@ -483,6 +484,7 @@ function clearPreview(){if(saving)return;lines=[];selected=null;direction='OUT';
 
 async function save(){
   if(saving||!snapshot)return;
+  if(snapshot.canCreateAdjustment!==true){setStatus('Create permission is required for Stock Adjustment.','warn');return;}
   const totals=swapTotals();
   if(!totals.balanced){setStatus(v2()?'Stock Swap requires matching group, known positive costs, available stock and equal OUT/IN quantities.':'Stock Swap requires matching group, known equal costs, available stock and equal OUT/IN quantities.','error');return}
   const controllerId=clean($('controller').value),locationCode=clean($('location').value),reasonCode=clean($('reason').value),note=clean($('note').value);
@@ -511,7 +513,7 @@ async function save(){
     lines=[];selected=null;$('productSearch').value='';$('adjustQty').value='';renderSelected();renderLines();
     await loadSnapshot(locationCode);setStatus('Stock Swap saved · OUT = IN · inventory value protected.','ok');
   }catch(error){console.error(error);setStatus(error.message||String(error),'error')}
-  finally{saving=false;$('saveBtn').disabled=!snapshot||!swapTotals().balanced;$('refreshBtn').disabled=false;$('location').disabled=false;pendingUi()}
+  finally{saving=false;$('saveBtn').disabled=snapshot?.canCreateAdjustment!==true||!swapTotals().balanced;$('refreshBtn').disabled=false;$('location').disabled=false;pendingUi()}
 }
 
 $('activityDate').value=localDate();

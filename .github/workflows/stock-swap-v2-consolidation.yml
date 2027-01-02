@@ -1,7 +1,7 @@
 name: Stock Swap V2 consolidation regression
 on:
   push:
-    branches: [stock-swap-v2-consolidation, main]
+    branches: [stock-swap-v2-consolidation, stock-adjustment-permission, main]
     paths: ['adjustment.html','adjustment-mobile.html','tests/stock-swap-v2-consolidation.cjs','.github/workflows/stock-swap-v2-consolidation.yml']
 permissions:
   contents: read

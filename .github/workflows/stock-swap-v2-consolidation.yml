@@ -2,7 +2,7 @@ name: Stock Swap V2 consolidation regression
 on:
   push:
     branches: [stock-swap-v2-consolidation, stock-adjustment-permission, stock-swap-recovery, main]
-    paths: ['adjustment.html','adjustment-mobile.html','tests/stock-swap-v2-consolidation.cjs','tests/stock-swap-recovery.cjs','.github/workflows/stock-swap-v2-consolidation.yml']
+    paths: ['adjustment.html','adjustment-mobile.html','tests/stock-swap-v2-consolidation.cjs','tests/stock-swap-recovery.cjs','tests/stock-adjustment-ui.cjs','tests/stock-adjustment-browser.cjs','.github/workflows/stock-swap-v2-consolidation.yml']
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,14 @@ jobs:
       - run: node tests/stock-swap-v2-consolidation.cjs
 
       - run: node tests/stock-swap-recovery.cjs
+
+      - run: node tests/stock-adjustment-ui.cjs
+      - name: Responsive browser tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/stock-ui-browser" --no-audit --no-fund playwright@1.51.1
+          NODE_PATH="$RUNNER_TEMP/stock-ui-browser/node_modules" CHROME_PATH="$(command -v google-chrome || command -v chromium)" UI_SCREENSHOTS="$RUNNER_TEMP/stock-ui-screenshots" node tests/stock-adjustment-browser.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stock-adjustment-layout
+          path: ${{ runner.temp }}/stock-ui-screenshots/
+          if-no-files-found: error

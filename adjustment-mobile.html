@@ -101,6 +101,63 @@ body.bb-adjust-mobile .recent-row .net{font-size:9px!important}
 body.bb-adjust-mobile .side-note{padding:8px!important;border-radius:8px!important;font-size:8px!important;line-height:1.4!important}
 @media(max-width:380px){body.bb-adjust-mobile .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:340px){body.bb-adjust-mobile .page{padding:5px!important}body.bb-adjust-mobile .grid,body.bb-adjust-mobile .grid.two{gap:5px!important}body.bb-adjust-mobile .field input,body.bb-adjust-mobile .field select{font-size:9px!important}}
+
+/* Mobile workspace: full-width title and independent action row. */
+body.bb-adjust-mobile .page{padding:10px!important}
+body.bb-adjust-mobile .topbar{grid-template-columns:minmax(0,1fr)!important;gap:9px!important;padding:4px 0!important;margin-bottom:10px!important}
+body.bb-adjust-mobile .title{font-size:21px!important;line-height:1.2!important;gap:8px!important}
+body.bb-adjust-mobile .adjustment-icon{width:23px;height:23px}
+body.bb-adjust-mobile .subtitle{font-size:11px!important;line-height:1.45!important;margin-top:5px!important}
+body.bb-adjust-mobile .history-shortcut{font-size:11px!important;margin-top:6px!important}
+body.bb-adjust-mobile .top-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)) 42px!important;gap:6px!important;justify-content:stretch!important}
+body.bb-adjust-mobile .top-actions .btn{min-width:0!important;min-height:42px!important;padding:6px 5px!important;font-size:11px!important;white-space:normal!important}
+body.bb-adjust-mobile #refreshBtn{grid-column:3;width:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;font-size:0!important}
+body.bb-adjust-mobile .notice,body.bb-adjust-mobile .status{font-size:10px!important;line-height:1.45!important;padding:9px 10px!important}
+body.bb-adjust-mobile .card{padding:11px!important;margin-bottom:9px!important}
+body.bb-adjust-mobile .section-title{font-size:14px!important}
+body.bb-adjust-mobile .section-title small{font-size:9px!important}
+body.bb-adjust-mobile .grid,body.bb-adjust-mobile .grid.two{gap:8px!important}
+body.bb-adjust-mobile .field label{font-size:9px!important;margin-bottom:4px!important}
+body.bb-adjust-mobile .field input,body.bb-adjust-mobile .field select,body.bb-adjust-mobile .field textarea{min-height:40px!important;font-size:12px!important;padding:7px 8px!important}
+body.bb-adjust-mobile .field textarea{min-height:48px!important}
+body.bb-adjust-mobile .result{padding:10px 8px!important}
+body.bb-adjust-mobile .result strong{font-size:12px!important}
+body.bb-adjust-mobile .result span{font-size:10px!important}
+body.bb-adjust-mobile .preview-box small{font-size:9px!important}
+body.bb-adjust-mobile .preview-box strong{font-size:14px!important}
+body.bb-adjust-mobile .preview-box.product strong{font-size:13px!important}
+body.bb-adjust-mobile .preview-box.product span{font-size:10px!important}
+body.bb-adjust-mobile .direction button{min-height:42px!important;font-size:12px!important}
+body.bb-adjust-mobile .after-box{min-height:40px!important}
+body.bb-adjust-mobile .after-box span{font-size:10px!important}
+body.bb-adjust-mobile .after-box strong{font-size:12px!important}
+body.bb-adjust-mobile #addBtn{min-height:42px!important;font-size:12px!important}
+body.bb-adjust-mobile .line-row{min-width:0!important;font-size:11px!important;padding:9px!important;gap:6px!important}
+body.bb-adjust-mobile .line-product strong{font-size:12px!important}
+body.bb-adjust-mobile .line-product span{font-size:9px!important}
+body.bb-adjust-mobile .line-row>div::before{font-size:9px!important}
+body.bb-adjust-mobile .pill{font-size:9px!important;padding:4px!important;white-space:normal!important}
+body.bb-adjust-mobile .num{font-size:11px!important}
+body.bb-adjust-mobile .remove{min-height:34px!important;font-size:11px!important}
+body.bb-adjust-mobile .empty{font-size:11px!important}
+body.bb-adjust-mobile .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+body.bb-adjust-mobile .summary{padding:9px!important;text-align:left!important}
+body.bb-adjust-mobile .summary small{font-size:9px!important;white-space:normal!important}
+body.bb-adjust-mobile .summary strong{font-size:15px!important}
+body.bb-adjust-mobile .side-note{font-size:11px!important}
+body.bb-adjust-mobile .save-actions .btn{font-size:12px!important;min-height:44px!important}
+body.bb-adjust-mobile:has(#checkSwapPending:not([hidden])){padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+body.bb-adjust-mobile aside .card{padding:11px!important}
+body.bb-adjust-mobile .history-card .recent{grid-template-columns:minmax(0,1fr)!important}
+body.bb-adjust-mobile .swap-history-summary{padding:12px!important}
+body.bb-adjust-mobile .swap-history-heading strong{font-size:13px!important}
+body.bb-adjust-mobile .history-search input{font-size:12px!important;min-height:40px!important}
+body.bb-adjust-mobile .swap-history-line{padding:9px!important}
+body.bb-adjust-mobile .helper{font-size:10px!important}
+body.bb-adjust-mobile #swapExpiry input{max-width:100%;min-height:36px;border:1px solid #cbd8e7;border-radius:8px;padding:5px;font-size:12px}
+body.bb-adjust-mobile #swapExpiryRows>div>input[type=number]{width:96px!important}
+@media(max-width:340px){body.bb-adjust-mobile .title{font-size:19px!important}body.bb-adjust-mobile .field input,body.bb-adjust-mobile .field select{font-size:11px!important}body.bb-adjust-mobile .top-actions .btn{font-size:10px!important}}
+
 `;
 
 const MOBILE_PATCH=String.raw`
@@ -109,8 +166,6 @@ const MOBILE_PATCH=String.raw`
 document.body.classList.add('bb-adjust-mobile');
 const refresh=document.getElementById('refreshBtn');
 if(refresh){refresh.title='Refresh Stock';refresh.setAttribute('aria-label','Refresh Stock')}
-const title=document.querySelector('.title');if(title)title.textContent='🔁 Stock Swap Adjustment';
-const subtitle=document.querySelector('.subtitle');if(subtitle)subtitle.textContent='Swap warehouse stock between SKUs. OUT must equal IN.';
 const add=document.getElementById('addBtn');if(add)add.textContent='＋ Add Swap Line';
 const clear=document.getElementById('clearBtn');if(clear)clear.textContent='Clear Draft';
 const save=document.getElementById('saveBtn');if(save)save.textContent='Save Stock Swap';
@@ -118,7 +173,7 @@ const save=document.getElementById('saveBtn');if(save)save.textContent='Save Sto
 `;
 
 try{
- const response=await fetch('adjustment.html?v=20270102-swap-recovery',{cache:'no-store'});
+ const response=await fetch('adjustment.html?v=20270102-swap-recovery-ui1',{cache:'no-store'});
  if(!response.ok)throw new Error('Could not load Stock Swap source.');
  let html=await response.text();
  const headClose=html.toLowerCase().indexOf('</head>');

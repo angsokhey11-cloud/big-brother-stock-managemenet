@@ -52,6 +52,99 @@ button{cursor:pointer}
 #countAdjustStatus{font-size:13px;color:#34526d}
 @media(max-width:520px){#countAdjustDialog{padding:14px}#countAdjustBtn{font-size:11px;white-space:normal}}
 @media(max-width:520px){#expiryAdjustDialog{padding:14px}.top-actions{flex-wrap:wrap}#expiryAdjustBtn{font-size:11px;white-space:normal}}
+
+/* Stock Adjustment workspace: responsive layout and read-only audit history. */
+[hidden]{display:none!important}
+body{min-width:0}
+.page{max-width:1640px;padding:18px 22px 30px}
+.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
+.title{display:flex;align-items:center;gap:10px;line-height:1.2;font-size:26px}
+.adjustment-icon{flex:0 0 auto;color:var(--blue)}
+.subtitle{font-size:12px}
+.top-actions{flex-wrap:wrap;justify-content:flex-end}
+.top-actions .btn{font-size:12px;white-space:nowrap}
+.history-shortcut{display:inline-flex;align-items:center;color:var(--blue);font-size:12px;font-weight:800;text-decoration:none;margin-top:6px}
+.history-shortcut:hover{text-decoration:underline}
+.layout{grid-template-columns:minmax(0,1fr) minmax(285px,340px);gap:14px}
+.layout>main,.layout>aside,.field,.card{min-width:0}
+.section-title{font-size:15px;line-height:1.3}
+.field label{font-size:10px}
+.field textarea{min-height:56px}
+.product-preview{display:flex;flex-wrap:wrap;gap:8px}
+.preview-box{flex:1 1 105px;min-width:0}
+.preview-box.product{flex:2 1 200px}
+.preview-box small,.summary small{font-size:9px}
+.add-row{grid-template-columns:minmax(145px,1.4fr) minmax(74px,.65fr) minmax(95px,.75fr) minmax(110px,.85fr) max-content}
+.add-row .btn{font-size:12px}
+.after-box{gap:5px;min-width:0}
+.after-box strong{white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.table-head,.line-row{grid-template-columns:minmax(160px,2.2fr) minmax(40px,.55fr) minmax(72px,.95fr) minmax(40px,.55fr) minmax(40px,.55fr) minmax(66px,.8fr) minmax(68px,.9fr) minmax(57px,.7fr);gap:6px;min-width:650px}
+.table-head{font-size:9px}
+.line-row{font-size:11px}
+.pill{white-space:nowrap}
+.remove{min-height:30px}
+.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.summary{min-width:0;overflow-wrap:anywhere}
+.summary strong{font-size:16px}
+.safety-card{padding:12px 15px}
+.safety-card summary{cursor:pointer;color:var(--navy);font-size:13px;font-weight:850;line-height:1.4}
+.safety-card summary::marker{color:var(--blue)}
+.safety-card[open] summary{margin-bottom:10px}
+.history-card{scroll-margin-top:12px}
+.history-card .section-title{margin-bottom:8px}
+.history-search{margin-bottom:9px}
+.history-search input{width:100%;min-height:38px;border:1px solid #cbd8e7;border-radius:9px;padding:8px 10px;font-size:12px;color:var(--text);background:#fff}
+.recent{border:0;overflow:visible;display:grid;gap:8px}
+.swap-history-item{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.swap-history-item[open]{border-color:#a6c4e5}
+.swap-history-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 9px;padding:11px;cursor:pointer;list-style:none}
+.swap-history-summary::-webkit-details-marker{display:none}
+.swap-history-summary:hover{background:#f6faff}
+.swap-history-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 8px}
+.swap-history-heading strong{color:var(--navy);font-size:13px}
+.swap-history-date{color:var(--muted);font-size:11px;font-weight:650}
+.swap-history-meta{grid-column:1/-1;overflow-wrap:anywhere;color:var(--muted);font-size:11px;line-height:1.45}
+.swap-history-reason{font-weight:750;color:var(--text)}
+.swap-history-totals{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums}
+.swap-history-out{color:var(--red)}
+.swap-history-in{color:var(--green)}
+.swap-history-value{color:var(--navy)}
+.swap-history-chevron{align-self:start;color:var(--blue);font-size:17px;line-height:1;font-weight:800}
+.swap-history-item[open] .swap-history-chevron{transform:rotate(180deg)}
+.swap-history-detail{padding:10px 11px 12px;border-top:1px solid var(--line);background:#f8fbfe}
+.swap-history-group{display:grid;gap:5px;margin:8px 0}
+.swap-history-group h4{margin:0;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.swap-history-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 9px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.swap-history-line strong{font-size:12px;line-height:1.35;color:var(--navy);overflow-wrap:anywhere}
+.swap-history-line .swap-history-qty{font-size:12px;font-weight:850;text-align:right;white-space:nowrap}
+.swap-history-line small{grid-column:1/-1;font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.swap-history-cost{grid-column:1/-1;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--text);font-size:11px;font-variant-numeric:tabular-nums}
+.swap-history-note{font-size:11px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.swap-history-note strong{color:var(--navy)}
+.swap-history-check{padding:8px;border-radius:8px;background:var(--greenSoft);color:var(--green);font-size:11px;font-weight:800;line-height:1.4}
+.swap-history-check.warn{background:var(--amberSoft);color:var(--amber)}
+@media(max-width:1200px){
+  .layout{grid-template-columns:minmax(0,1fr) minmax(280px,310px)}
+  .add-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .add-row>.field:first-child{grid-column:span 2}
+  .add-row .btn{grid-column:auto}
+  .grid>.field[style*="grid-column"]{grid-column:1/-1!important}
+}
+@media(max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .topbar{grid-template-columns:minmax(0,1fr);gap:10px}
+  .top-actions{justify-content:flex-start}
+  .last-update{margin-left:auto;order:4}
+  .history-card .recent{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+@media(max-width:600px){
+  .page{padding:10px}
+  .history-card .recent{grid-template-columns:minmax(0,1fr)}
+  .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top-actions .btn{white-space:normal}
+}
+
 </style>
 <script src="supabase-stock-adapter.js?v=20260915-adjustment-1"></script>
 </head>
@@ -59,8 +152,9 @@ button{cursor:pointer}
 <div class="page">
   <div class="topbar">
     <div>
-      <h1 class="title">🔁 Stock Swap Adjustment</h1>
-      <div class="subtitle">Reclassify Purchased Warehouse stock from one SKU to another. Total OUT must equal total IN; inventory quantity and value stay balanced.</div>
+      <h1 class="title"><svg class="adjustment-icon" aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg><span>Stock Swap Adjustment</span></h1>
+      <div class="subtitle">Swap warehouse SKUs while preserving total stock quantity and value.</div>
+      <a class="history-shortcut" href="#recentSwaps">View recent swaps</a>
     </div>
     <div class="top-actions">
       <div class="last-update">Snapshot<strong id="snapshotTime">Loading...</strong></div>
@@ -162,16 +256,18 @@ button{cursor:pointer}
     </main>
 
     <aside>
-      <div class="card">
-        <div class="section-title"><span>Safety Rules</span></div>
-        <div class="side-note"><strong>Purchased Warehouse only.</strong><br>Stock Swap supports many different OUT and IN SKUs in one Warehouse. Batch Stock and damaged stock are untouched.</div>
-        <div class="side-note" style="margin-top:8px"><strong>Balanced quantity only.</strong><br>Total Swap OUT must equal Total Swap IN. One-sided stock additions or removals are rejected by both the screen and Supabase.</div>
-        <div class="side-note" style="margin-top:8px"><strong>Value protected.</strong><br>Each OUT product keeps its own average cost. A weighted transfer cost is assigned to the IN products, with the final cents balanced. Zero-Cost stock is untouched.</div>
-      </div>
+      <details class="card safety-card">
+        <summary>Stock swap safety rules</summary>
+        <div class="side-note"><strong>Warehouse only.</strong> Batch stock and damaged stock are untouched.</div>
+        <div class="side-note" style="margin-top:8px"><strong>Balanced quantity.</strong> Total OUT must equal total IN. One-sided adjustments are rejected.</div>
+        <div class="side-note" style="margin-top:8px"><strong>Value protected.</strong> OUT uses recorded carrying cost; IN receives weighted transfer cost. Final cents remain balanced.</div>
+      </details>
 
-      <div class="card">
+      <div class="card history-card" id="recentSwaps">
         <div class="section-title"><span>Recent Stock Swaps</span><small>Latest 12</small></div>
-        <div id="recent" class="recent"><div class="empty">No adjustments yet.</div></div>
+        <div id="recentLocation" class="helper" style="margin:0 0 9px">Selected warehouse</div>
+        <div class="history-search"><input id="recentSearch" type="search" aria-label="Search recent swaps" placeholder="Search ID, product or reason"></div>
+        <div id="recent" class="recent"><div class="empty">Loading saved swaps…</div></div>
       </div>
     </aside>
   </div>
@@ -255,13 +351,13 @@ function requestId(){return 'STKADJ-'+Date.now()+'-'+Math.random().toString(36).
 function reasonName(code){return ({SKU_SWAP:'SKU / Product Correction',PHYSICAL_COUNT:'Physical Count Reclassification',DATA_CORRECTION:'Data Entry Correction',OTHER:'Other'})[code]||''}
 
 async function loadSnapshot(locationCode){
-  const ticket=++snapshotSeq;setStatus('Loading current Warehouse physical stock...');snapshot=null;$('saveBtn').disabled=true;$('addBtn').disabled=true;$('expiryAdjustBtn').hidden=true;$('countAdjustBtn').hidden=true;
+  const ticket=++snapshotSeq;setStatus('Loading current Warehouse physical stock...');snapshot=null;$('recent').innerHTML='<div class="empty">Loading saved swaps…</div>';$('recentLocation').textContent='Selected warehouse';$('saveBtn').disabled=true;$('addBtn').disabled=true;$('expiryAdjustBtn').hidden=true;$('countAdjustBtn').hidden=true;
   try{
     if(!window.BBStockAdapter)throw new Error('Stock Supabase adapter did not load.');
     const data=await window.BBStockAdapter.rpc('bb_stock_adjustment_snapshot',{p_location_code:clean(locationCode)||null});
     if(ticket!==snapshotSeq)return;
     snapshot=data;$('addBtn').disabled=data.canCreateAdjustment!==true;$('expiryAdjustBtn').hidden=!(v2()&&data.canAdjustExpiry===true);$('countAdjustBtn').hidden=$('expiryAdjustBtn').hidden;
-    if(v2()){document.querySelector('.subtitle').textContent='Reclassify unified warehouse stock between SKUs. Quantity and carrying value stay balanced.';document.querySelector('.notice div').textContent='Same active product group only. Different known average costs are allowed; OUT carrying value consolidates into IN. Equal quantities and actual expiry lots are required.';$('stockBasis').textContent='Unified warehouse inventory';$('selectedPurchased').previousElementSibling.textContent='Available';$('selectedZero').parentElement.hidden=true;$('afterQty').previousElementSibling.textContent='Warehouse';$('adjustQty').step='0.0001'}
+    if(v2()){document.querySelector('.subtitle').textContent='Swap warehouse SKUs while preserving total stock quantity and value.';document.querySelector('.notice div').textContent='Same active product group only. Different known average costs are allowed; OUT carrying value consolidates into IN. Equal quantities and actual expiry lots are required.';$('stockBasis').textContent='Unified warehouse inventory';$('selectedPurchased').previousElementSibling.textContent='Available';$('selectedZero').parentElement.hidden=true;$('afterQty').previousElementSibling.textContent='Warehouse';$('adjustQty').step='0.0001'}
     if(!v2())document.querySelector('.notice div').textContent='Same active product group and matching known cost only. Equal OUT and IN quantities; zero-cost inventory is protected.';
     fillSelectors();
     renderRecent();
@@ -269,7 +365,7 @@ async function loadSnapshot(locationCode){
     setStatus((data.canCreateAdjustment===true?'Stock Swap ready':'View only · Create permission required')+' · '+(data.locationName||data.locationCode||'Warehouse')+(v2()?' · Unified inventory.':' · Purchased stock only.'),data.canCreateAdjustment===true?'ok':'warn');
     if(selected){selected=(data.products||[]).find(p=>p.productCode===selected.productCode)||null;renderSelected();}
     renderLines();pendingUi();
-  }catch(error){if(ticket!==snapshotSeq)return;snapshot=null;$('saveBtn').disabled=true;console.error(error);setStatus(error.message||String(error),'error')}
+  }catch(error){if(ticket!==snapshotSeq)return;snapshot=null;$('recent').innerHTML='<div class="empty">Could not load swap history. Refresh stock to retry.</div>';$('saveBtn').disabled=true;console.error(error);setStatus(error.message||String(error),'error')}
 }
 
 let expiryRequest=null,expirySaving=false,expirySnapshot=null;
@@ -497,10 +593,47 @@ function renderLines(){
   }
   $('saveBtn').disabled=snapshot?.canCreateAdjustment!==true||!totals.balanced||saving;
 }
-function renderRecent(){
-  const box=$('recent'),rows=snapshot?.recent||[];
-  box.innerHTML=rows.length?rows.map(r=>{const n=num(r.netQty);return '<div class="recent-row"><div><strong>'+esc(r.movementId||'-')+'</strong><span>'+esc(r.activityDate||'')+'</span></div><div><strong>'+esc(r.reason||'Adjustment')+'</strong><span>'+esc(r.controllerName||'')+(r.productCount?' · '+r.productCount+' product'+(Number(r.productCount)===1?'':'s'):'')+'</span></div><div class="net '+(n>0?'pos':n<0?'neg':'')+'">'+(n>0?'+':'')+qty(n)+'</div></div>'}).join(''):'<div class="empty">No Stock Swaps saved yet.</div>';
+function historyDate(value){
+  if(!value)return 'Not recorded';
+  const parts=String(value).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2})(?::\d{2})?)?$/);
+  if(!parts)return String(value);
+  const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(parts[2])-1];
+  return m?parts[3]+'-'+m+'-'+parts[1]+(parts[4]?' · '+parts[4]:''):String(value);
 }
+function historyMoney(value,unit=false){
+  if(value===null||value===undefined||value===''||!Number.isFinite(Number(value)))return 'Not recorded';
+  const n=Number(value);return (n<0?'−$':'$')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:unit?6:2});
+}
+function historyLine(l){
+  const isOut=l.flow==='OUTFLOW',isIn=l.flow==='INFLOW';
+  return '<div class="swap-history-line"><strong>'+esc(l.productName||l.productCode||'Unknown product')+'</strong><span class="swap-history-qty '+(isOut?'swap-history-out':isIn?'swap-history-in':'')+'">'+(isOut?'−':isIn?'+':'')+esc(qty(l.qty))+' '+esc(l.unit||'')+'</span><small>'+esc(l.productCode||'')+' · Expiry: '+esc(historyDate(l.expiryDate))+'</small><div class="swap-history-cost"><span>Unit cost '+esc(historyMoney(l.unitCost,true))+'</span><span>Value '+esc(historyMoney(l.lineValue))+'</span></div></div>';
+}
+function historyDetail(r){
+  const items=Array.isArray(r.lines)?r.lines:[];
+  if(!items.length)return '<div class="swap-history-note">Product-level details are not available for this record.</div>';
+  const groups=[['OUTFLOW','Swap OUT','swap-history-out'],['INFLOW','Swap IN','swap-history-in'],['OTHER','Other recorded lines','']];
+  const sections=groups.map(([flow,label,cls])=>{
+    const list=items.filter(l=>flow==='OTHER'?!['OUTFLOW','INFLOW'].includes(l.flow):l.flow===flow);
+    return list.length?'<section class="swap-history-group"><h4 class="'+cls+'">'+label+'</h4>'+list.map(historyLine).join('')+'</section>':'';
+  }).join('');
+  const notes=Array.isArray(r.notes)?r.notes.filter(Boolean):[];
+  const qBalanced=Number(r.outQty)>0&&Number(r.inQty)>0&&Math.abs(Number(r.outQty)-Number(r.inQty))<0.00001;
+  const valueKnown=r.outValue!=null&&r.inValue!=null;
+  const valueBalanced=valueKnown&&Math.abs(Number(r.outValue)-Number(r.inValue))<0.005;
+  const check=(qBalanced?'Quantity balanced':'Quantity not balanced')+' · '+(valueKnown?(valueBalanced?'Value balanced':'Value difference '+historyMoney(Number(r.inValue)-Number(r.outValue))):'Historical value not recorded');
+  return sections+'<div class="swap-history-check '+(qBalanced&&valueBalanced?'':'warn')+'">'+esc(check)+'</div><p class="swap-history-note"><strong>Recorded:</strong> '+esc(historyDate(r.createdAt))+(r.referenceNo?'\nReference: '+esc(r.referenceNo):'')+(notes.length?'\nNote: '+esc(notes.join('\n')):'')+'</p>';
+}
+function renderRecent(){
+  const box=$('recent'),rows=Array.isArray(snapshot?.recent)?snapshot.recent:[],term=clean($('recentSearch').value).toLocaleLowerCase();
+  $('recentLocation').textContent=snapshot?.locationName||snapshot?.locationCode||'Selected warehouse';
+  const visible=rows.filter(r=>!term||[r.movementId,r.activityDate,historyDate(r.activityDate),r.reason,r.controllerName,r.referenceNo,...(Array.isArray(r.lines)?r.lines.flatMap(l=>[l.productName,l.productCode,l.expiryDate]):[])].some(v=>clean(v).toLocaleLowerCase().includes(term)));
+  const opened=new Set(Array.from(box.querySelectorAll('details[open]')).map(x=>x.dataset.movementId));
+  box.innerHTML=visible.length?visible.map(r=>{
+    const totals=r.outQty!=null&&r.inQty!=null?'<span class="swap-history-out">OUT '+esc(qty(r.outQty))+'</span><span class="swap-history-in">IN '+esc(qty(r.inQty))+'</span>'+(r.outValue!=null?'<span class="swap-history-value">'+esc(historyMoney(r.outValue))+' transferred</span>':''):'<span>'+esc(qty(r.productCount))+' products · detail unavailable</span>';
+    return '<details class="swap-history-item" data-movement-id="'+esc(r.movementId||'')+'"'+(opened.has(r.movementId)?' open':'')+'><summary class="swap-history-summary"><div class="swap-history-heading"><strong>'+esc(r.movementId||'-')+'</strong><span class="swap-history-date">'+esc(historyDate(r.activityDate))+'</span></div><span class="swap-history-chevron" aria-hidden="true">⌄</span><div class="swap-history-meta"><span class="swap-history-reason">'+esc(r.reason||'Stock Swap')+'</span><br>'+esc([r.controllerName,r.locationCode,r.productCount?qty(r.productCount)+' product'+(Number(r.productCount)===1?'':'s'):''].filter(Boolean).join(' · '))+'</div><div class="swap-history-totals">'+totals+'</div></summary><div class="swap-history-detail">'+historyDetail(r)+'</div></details>';
+  }).join(''):'<div class="empty">'+(rows.length?'No matching swaps in the latest 12.':'No Stock Swaps saved for this warehouse yet.')+'</div>';
+}
+$('recentSearch').addEventListener('input',renderRecent);
 function clearPreview(){if(saving)return;lines=[];selected=null;direction='OUT';$('increaseBtn').classList.remove('active');$('decreaseBtn').classList.add('active');$('productSearch').value='';$('adjustQty').value='';renderSelected();renderLines();$('successPanel').classList.remove('show');setStatus('Stock Swap Preview cleared.','ok')}
 
 async function save(){
